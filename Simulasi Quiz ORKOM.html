@@ -2,608 +2,1186 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
 <title>Simulasi Quiz ORKOM · Bab 14–17</title>
 <style>
 :root{
-  --ink:#16181d; --ink-2:#4a505c; --ink-3:#8a909c;
-  --line:#e4e6ea; --line-2:#d3d6dc; --bg:#ffffff; --panel:#f6f7f9;
-  --accent:#1f5eff; --accent-soft:#eaf0ff;
-  --ok:#137a4b; --ok-soft:#e7f5ee; --bad:#c2362b; --bad-soft:#fcecea;
-  --serif:"Charter","Iowan Old Style","Cambria","Georgia",serif;
-  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --mono:"Cascadia Mono","Consolas","SFMono-Regular",Menlo,monospace;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f8f9fb; --line:#e3e6eb; --line-2:#d1d6de;
+  --ink:#0f172a; --ink-2:#475467; --ink-3:#8a94a6;
+  --brand:#3346d3; --brand-ink:#ffffff; --brand-soft:#eef0fd;
+  --ok:#0f7b55; --ok-soft:#e8f6ef; --ok-line:#a6dcc3;
+  --bad:#c0362c; --bad-soft:#fdeeec; --bad-line:#f0b4ad;
+  --l1:#0f766e; --l1-soft:#e6f4f2; --l2:#b45309; --l2-soft:#fdf3e6; --l3:#6d28d9; --l3-soft:#f1ebfd;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 32px -8px rgba(16,24,40,.18);
+  --r:14px;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
 }
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0f17; --surface:#121826; --surface-2:#171e2e; --line:#232c3d; --line-2:#2f3a4f;
+  --ink:#e7eaf0; --ink-2:#a9b2c3; --ink-3:#6f7a8f;
+  --brand:#7c8cff; --brand-ink:#0b0f17; --brand-soft:#1c2340;
+  --ok:#4ad295; --ok-soft:#0f2a20; --ok-line:#1f5a42;
+  --bad:#ff7b6e; --bad-soft:#2e1513; --bad-line:#6b2a24;
+  --l1:#3cc7b8; --l1-soft:#0f2624; --l2:#f0a54a; --l2-soft:#2c1f0e; --l3:#a989ff; --l3-soft:#1f1838;
+  --shadow:0 1px 2px rgba(0,0,0,.4); --shadow-lg:0 12px 32px -8px rgba(0,0,0,.6);
+}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer}
-.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
-/* sidebar */
-aside{border-right:1px solid var(--line);padding:28px 22px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel)}
-.brand{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
-.brand-sub{color:var(--ink-3);font-size:13px;margin:4px 0 24px}
-.label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
-.seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:22px}
-.seg button{border:1px solid var(--line-2);background:#fff;padding:6px 10px;border-radius:6px;font-size:13px}
-.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
-.stat span{font-size:11px;color:var(--ink-3)}
-.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:10px}
-.cell{aspect-ratio:1;border:1px solid var(--line-2);background:#fff;border-radius:5px;font-size:11px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;padding:0}
-.cell.cur{outline:2px solid var(--accent);outline-offset:1px}
-.cell.ok{background:var(--ok-soft);border-color:#9fd3b8;color:var(--ok)}
-.cell.bad{background:var(--bad-soft);border-color:#eeb1ab;color:var(--bad)}
-.cell.ans{background:var(--accent-soft);border-color:#b9cbff;color:var(--accent)}
-.cell.dim{opacity:.28}
-.legend{display:flex;gap:12px;font-size:11px;color:var(--ink-3);margin-bottom:22px;flex-wrap:wrap}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.side-actions{display:flex;flex-direction:column;gap:8px}
-.btn{border:1px solid var(--line-2);background:#fff;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:500}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit;color:inherit}
+code,.mono{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.02em}
+.logo b{display:block;font-size:15px;line-height:1.2;letter-spacing:-.01em}
+.logo span{display:block;font-size:12px;color:var(--ink-3);line-height:1.2}
+.logo b span{display:inline;font-size:inherit;color:inherit;line-height:inherit}
+.top-sp{flex:1}
+.tabs{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.icon-btn:hover{border-color:var(--line-2);color:var(--ink)}
+.icon-btn svg{width:16px;height:16px}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;margin-bottom:28px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+.hero p.lead{color:var(--ink-2);font-size:16px;margin:0 0 22px;max-width:560px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .08s,background .15s,border-color .15s}
 .btn:hover{border-color:var(--ink-3)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:#000}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.primary:hover{opacity:.92}
+.btn.brand{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
-/* main */
-main{padding:28px 48px 60px;max-width:860px;width:100%}
-.topbar{display:flex;align-items:center;gap:16px;margin-bottom:28px}
-.progress{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
-.progress>div{height:100%;background:var(--ink);width:0;transition:width .25s}
-.count{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.meta{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;color:var(--ink-2)}
-.chip{border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;font-size:12px;background:#fff}
-.chip.b{background:var(--ink);color:#fff;border-color:var(--ink)}
-h2.q{font-family:var(--serif);font-size:24px;line-height:1.4;font-weight:600;letter-spacing:-.005em;margin:0 0 26px;text-wrap:pretty}
-.opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
-.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:14px 16px;font-size:15.5px;transition:border-color .12s,background .12s}
-.opt:hover:not(:disabled){border-color:var(--ink-2)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.overall{padding:22px}
+.overall h3{margin:0 0 4px;font-size:14px;color:var(--ink-2);font-weight:600}
+.overall .num{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.overall .num small{font-size:15px;color:var(--ink-3);font-weight:600}
+.bar{height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .4s}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:10px}
+.kv b{color:var(--ink);font-variant-numeric:tabular-nums}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.lvl{padding:20px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.lvl::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.lvl .tag{align-self:flex-start;font-size:12px;font-weight:700;color:var(--c);background:var(--cs);border-radius:99px;padding:3px 10px}
+.lvl h3{margin:0;font-size:18px;letter-spacing:-.01em}
+.lvl p{margin:0;color:var(--ink-2);font-size:14px;flex:1}
+.lvl .bar>i{background:var(--c)}
+.lvl .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.lv1{--c:var(--l1);--cs:var(--l1-soft)} .lv2{--c:var(--l2);--cs:var(--l2-soft)} .lv3{--c:var(--l3);--cs:var(--l3-soft)}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.section-h h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.section-h span{font-size:13px;color:var(--ink-3)}
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.chap{padding:16px;border-radius:12px}
+.chap b{font-size:12px;color:var(--ink-3);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chap div{font-weight:700;margin:4px 0 8px;font-size:15px}
+.chap small{color:var(--ink-2);font-size:13px}
+.tips{margin-top:28px;padding:18px 20px;display:flex;gap:22px;flex-wrap:wrap;color:var(--ink-2);font-size:13px}
+.tips span{display:flex;align-items:center;gap:8px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface);color:var(--ink-2)}
+
+/* ---------- question ---------- */
+.qcard{padding:28px 30px 26px}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.qprog{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.qprog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.qcount{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2)}
+.chip.lvc{color:var(--c);background:var(--cs);border-color:transparent}
+.qno{font-size:13px;font-weight:700;color:var(--ink-3);margin:0 0 6px;letter-spacing:.02em}
+h2.q{font-size:clamp(19px,2.3vw,23px);line-height:1.45;letter-spacing:-.012em;margin:0 0 20px;font-weight:700;text-wrap:pretty}
+.hintbox{margin:-6px 0 18px}
+.hint-btn{border:1px dashed var(--line-2);background:none;border-radius:8px;padding:6px 12px;font-size:13px;color:var(--ink-2);font-weight:600}
+.hint-btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.hint{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--brand-soft);color:var(--ink);font-size:14px;border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;display:flex;gap:14px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;transition:border-color .12s,background .12s,transform .08s}
+.opt:hover:not(:disabled){border-color:var(--ink-3);background:var(--surface-2)}
+.opt:active:not(:disabled){transform:scale(.995)}
 .opt:disabled{cursor:default}
-.key{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--panel)}
-.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
-.opt.sel .key{background:var(--accent);border-color:var(--accent);color:#fff}
-.opt.right{border-color:var(--ok);background:var(--ok-soft)}
-.opt.right .key{background:var(--ok);border-color:var(--ok);color:#fff}
-.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
-.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
-.opt .t{padding-top:2px}
-.verdict{margin:22px 0 0;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
-.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
-.explain{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:18px 20px}
-.explain h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.explain p{margin:0;white-space:pre-line;font-size:15px;color:var(--ink)}
-code,.mono{font-family:var(--mono);font-size:.92em}
-.nav{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:10px}
-.hint{font-size:12px;color:var(--ink-3)}
-kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--ink-2)}
-/* results */
-.result-head{display:flex;align-items:baseline;gap:18px;margin-bottom:6px}
-.big{font-family:var(--serif);font-size:64px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.of{color:var(--ink-3);font-size:18px}
-.bars{display:flex;flex-direction:column;gap:12px;margin:26px 0 34px}
-.bar-row{display:grid;grid-template-columns:190px 1fr 60px;gap:14px;align-items:center;font-size:14px}
-.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
-.bar>div{height:100%;background:var(--ink)}
-.bar-row .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
-.review{border-top:1px solid var(--line);padding:16px 0}
-.review .rq{font-family:var(--serif);font-size:17px;font-weight:600;margin:4px 0 8px}
-.review .ra{font-size:14px;color:var(--ink-2);margin:2px 0}
-.review .ra b{color:var(--ink)}
-.empty{color:var(--ink-3)}
-.menu-toggle{display:none}
-@media (max-width:900px){
-  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
-  aside.collapsed .collapsible{display:none}
-  .menu-toggle{display:inline-block;margin-left:auto}
-  .brand-row{display:flex;align-items:center}
-  main{padding:22px 18px 50px}
-  h2.q{font-size:20px}
-  .grid{grid-template-columns:repeat(10,1fr)}
-  .hint{display:none}
+.key{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line-2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--surface-2);margin-top:-1px}
+.opt .t{padding-top:2px;flex:1}
+.opt .mk{flex:none;margin-left:auto;font-size:12px;font-weight:700;padding-top:4px}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)} .opt.sel .key{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.right .key{background:var(--ok);border-color:var(--ok);color:#fff} .opt.right .mk{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff} .opt.wrong .mk{color:var(--bad)}
+.opt.fade{opacity:.55}
+.verdict{display:flex;align-items:center;gap:12px;margin:20px 0 0;padding:14px 16px;border-radius:12px;font-weight:600;animation:pop .25s ease}
+.verdict.ok{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-line)}
+.verdict .ic{width:28px;height:28px;border-radius:99px;display:grid;place-items:center;color:#fff;flex:none;font-size:15px}
+.verdict.ok .ic{background:var(--ok)} .verdict.bad .ic{background:var(--bad)}
+.verdict small{display:block;font-weight:500;color:var(--ink-2);font-size:13px}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.exp{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;animation:pop .3s ease}
+.exp-h{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.exp-h b{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.exp-b{padding:6px 18px 18px}
+.blk{padding:14px 0;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:0;padding-bottom:2px}
+.blk h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.blk h4 .dot{width:8px;height:8px;border-radius:99px;background:var(--c,var(--brand))}
+.blk p{margin:0;white-space:pre-line;color:var(--ink);font-size:15px}
+.blk.answer p{font-weight:600}
+.blk.wrongs p{color:var(--ink-2);font-size:14px}
+.blk.tip{background:var(--l2-soft);margin:12px -18px -18px;padding:14px 18px;border-bottom:0}
+.blk.tip h4{color:var(--l2)}
+.term{display:flex;gap:12px;align-items:flex-start;background:var(--l1-soft);border-radius:10px;padding:12px 14px;margin-top:4px}
+.term b{color:var(--l1);white-space:nowrap}
+.term span{font-size:14px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;animation:pop .25s ease;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:99px;background:var(--l3);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.steps-ctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
+.nav .hintk{font-size:12px;color:var(--ink-3)}
+
+/* ---------- sidebar ---------- */
+.side{position:sticky;top:76px;padding:20px;max-height:calc(100vh - 96px);overflow:auto}
+.side h3{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--ink-3)}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.glabel{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--c);margin:14px 0 8px}
+.glabel::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cell{aspect-ratio:1;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0;color:var(--ink-2);transition:transform .08s}
+.cell:hover{border-color:var(--ink-3)}
+.cell.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+.cell.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.cell.bad{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+.cell.ans{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 40%,transparent);color:var(--brand)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);margin:14px 0 16px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line-2)}
+.side-actions{display:flex;flex-direction:column;gap:8px}
+.side-actions .btn{justify-content:center}
+.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px;margin-bottom:14px}
+
+/* ---------- results ---------- */
+.res-top{display:grid;grid-template-columns:220px 1fr;gap:28px;padding:28px;align-items:center}
+.ring{width:180px;height:180px;position:relative;margin:auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ring .v span{font-size:12px;color:var(--ink-3);display:block;margin-top:4px}
+.res-top h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.res-top p{margin:0 0 18px;color:var(--ink-2)}
+.breaks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.break{padding:20px}
+.brow{display:grid;grid-template-columns:120px 1fr 52px;gap:12px;align-items:center;font-size:13px;margin-top:12px}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+.review{padding:8px 20px 12px}
+.rv{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.rv:last-child{border-bottom:0}
+.rv .n{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--bad-soft);color:var(--bad)}
+.rv .n.ok{background:var(--ok-soft);color:var(--ok)}
+.rv .q{font-weight:600;font-size:14px;margin-bottom:4px}
+.rv .a{font-size:13px;color:var(--ink-2)}
+.rv .a em{font-style:normal;color:var(--ok);font-weight:600}
+.rv .a s{color:var(--bad)}
+.rv .go{margin-left:auto;flex:none}
+
+/* ---------- glossary ---------- */
+.gl-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:0 12px}
+.search input{border:0;background:none;outline:none;padding:11px 0;width:100%}
+.search svg{width:16px;height:16px;color:var(--ink-3)}
+.gl-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gl{padding:16px 18px}
+.gl .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gl b{font-size:15px}
+.gl p{margin:0;color:var(--ink-2);font-size:14px}
+.empty{color:var(--ink-3);padding:30px;text-align:center}
+
+/* ---------- mobile ---------- */
+.mbar{display:none}
+.sheet-bg{display:none}
+@media (max-width:960px){
+  .quiz{grid-template-columns:1fr}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;max-height:78vh;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s ease;padding-bottom:calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg)}
+  .side.open{transform:none}
+  .side::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--line-2);margin:-8px auto 14px}
+  .sheet-bg{display:block;position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
+  .sheet-bg.open{opacity:1;pointer-events:auto}
+  .grid{grid-template-columns:repeat(8,1fr)}
+  .hero{grid-template-columns:1fr}
+  .levels{grid-template-columns:1fr}
+  .chapters{grid-template-columns:1fr 1fr}
+  .breaks{grid-template-columns:1fr}
+  .gl-list{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .top-in{padding:8px 14px;gap:8px}
+  .logo span{display:none}
+  .logo b{white-space:nowrap}
+  .logo b span{display:none}
+  .icon-btn .lbl{display:none}
+  .icon-btn{padding:0 10px}
+  .tabs button{padding:6px 9px;font-size:12px}
+  .wrap{padding:16px 12px 110px}
+  .qcard{padding:18px 16px 18px;border-radius:12px}
+  h2.q{font-size:18px}
+  .opt{padding:12px 13px;gap:11px;font-size:14.5px}
+  .nav{display:none}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:8px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .mbar .btn{flex:1;justify-content:center;padding:12px 10px}
+  .mbar .btn.list{flex:none;width:auto}
+  .exp-b{padding:4px 14px 14px} .blk.tip{margin:12px -14px -14px;padding:14px}
+  .res-top{grid-template-columns:1fr;padding:20px;text-align:center}
+  .res-top .cta{justify-content:center}
+  .brow{grid-template-columns:96px 1fr 44px}
+  .chapters{grid-template-columns:1fr 1fr}
+  .tips{display:none}
+  .rv .go{display:none}
 }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside id="side" class="collapsed">
-    <div class="brand-row">
-      <div>
-        <p class="brand">Simulasi Quiz ORKOM</p>
-        <p class="brand-sub">MIT 6.004 · Bab 14–17 · 100 soal</p>
-      </div>
-      <button class="btn menu-toggle" id="menuBtn" aria-expanded="false">Navigasi</button>
+<header class="top">
+  <div class="top-in">
+    <button class="logo" id="homeBtn" aria-label="Beranda">
+      <div class="mark">OK</div>
+      <div><b><span class="full">Simulasi </span>Quiz ORKOM</b><span>MIT 6.004 · Bab 14–17</span></div>
+    </button>
+    <div class="top-sp"></div>
+    <div class="tabs" role="group" aria-label="Mode">
+      <button data-mode="belajar">Belajar</button>
+      <button data-mode="ujian">Ujian</button>
     </div>
-    <div class="collapsible">
-      <p class="label">Mode</p>
-      <div class="seg" id="modeSeg">
-        <button data-mode="belajar">Belajar</button>
-        <button data-mode="ujian">Ujian</button>
-      </div>
-      <p class="label">Bab</p>
-      <div class="seg" id="babSeg">
-        <button data-bab="all">Semua</button>
-        <button data-bab="14">14 Cache</button>
-        <button data-bab="15">15 Pipeline</button>
-        <button data-bab="16">16 VM</button>
-        <button data-bab="17">17 OS</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="sAns">0</b><span>dijawab</span></div>
-        <div class="stat"><b id="sOk">0</b><span>benar</span></div>
-        <div class="stat"><b id="sBad">0</b><span>salah</span></div>
-      </div>
-      <p class="label">Soal</p>
-      <div class="grid" id="grid"></div>
-      <div class="legend" id="legend"></div>
-      <div class="side-actions">
-        <button class="btn primary" id="finishBtn">Lihat hasil</button>
-        <button class="btn" id="retryWrongBtn">Ulangi soal yang salah</button>
-        <button class="btn ghost" id="resetBtn">Reset semua jawaban</button>
-      </div>
-    </div>
-  </aside>
-  <main id="main"></main>
-</div>
+    <button class="icon-btn" id="glossBtn" aria-label="Kamus istilah">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>
+      <span class="lbl">Kamus istilah</span>
+    </button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="sheet-bg" id="sheetBg"></div>
 <script>
-const QUESTIONS = [
-// ===================== BAB 14 =====================
-{bab:14, sub:"14.2.2 SRAM", q:"Berapa jumlah MOSFET yang dipakai untuk menyimpan 1 bit pada sel SRAM standar?",
- opts:["1 MOSFET + 1 kapasitor","4 MOSFET","6 MOSFET","8 MOSFET"], a:2,
- exp:"Sel SRAM terdiri dari 2 inverter CMOS yang saling umpan balik (4 MOSFET) untuk menyimpan bit secara stabil, ditambah 2 access FET yang menghubungkan sel ke bitline. Total 4 + 2 = 6 MOSFET (6T). Pilihan \"1 MOSFET + 1 kapasitor\" itu sel DRAM."},
-{bab:14, sub:"14.2.3 DRAM", q:"Mengapa DRAM harus di-refresh secara berkala (sekitar tiap 10 ms)?",
- opts:["Karena sense amplifier perlu dikalibrasi ulang","Karena muatan di kapasitor penyimpan bocor perlahan","Karena wordline harus dimatikan setelah lama dipakai","Karena DRAM hanya bisa dibaca sekali seumur hidup"], a:1,
- exp:"DRAM menyimpan bit sebagai muatan di kapasitor kecil. Tidak ada rangkaian yang menjaga muatan itu, sehingga muatan bocor (leakage) lewat junction dan access FET. Supaya data tidak hilang, setiap sel dibaca lalu ditulis ulang secara periodik. Itulah refresh, dan itulah kenapa disebut \"dynamic\"."},
-{bab:14, sub:"14.2.3 DRAM", q:"Pernyataan mana yang BENAR tentang operasi read pada DRAM?",
- opts:["Read tidak mengubah isi sel sama sekali","Read bersifat destructive, jadi nilai harus ditulis ulang setelah dibaca","Read lebih cepat daripada SRAM untuk akses pertama ke sebuah row","Read tidak membutuhkan sense amplifier"], a:1,
- exp:"Saat read, kapasitor sel berbagi muatan dengan bitline (charge sharing). Tegangan bitline hanya berubah beberapa puluh mV dan dideteksi sense amplifier. Karena muatannya sudah \"terbagi\", isi sel rusak, jadi harus ditulis ulang di akhir read. Akses pertama ke row DRAM justru lebih lambat dari SRAM."},
-{bab:14, sub:"14.2.6 Caches", q:"Cache punya hit time 4 cycle, main memory butuh 100 cycle, dan hit ratio 99%. Berapa AMAT-nya?",
- opts:["4 cycle","5 cycle","5,04 cycle","99 cycle"], a:1,
- exp:"Rumus: AMAT = HitTime + MissRatio × MissPenalty.\nMiss ratio = 1 − 0,99 = 0,01.\nAMAT = 4 + 0,01 × 100 = 4 + 1 = 5 cycle.\nIni sama dengan contoh di slide MIT: untuk AMAT 5 cycle dibutuhkan hit ratio 99%."},
-{bab:14, sub:"14.2.11 Worked Examples", q:"Cek cache butuh 1 cycle, refill saat miss butuh tambahan 8 cycle (total miss = 9 cycle). Berapa hit ratio minimum agar rata-rata waktu akses 1,1 cycle?",
- opts:["7,9/8 ≈ 98,75%","90%","1/9 ≈ 11%","99,9%"], a:0,
- exp:"Misalkan hit ratio = a.\nAMAT = 1·a + 9·(1 − a) = 9 − 8a.\nSyarat: 9 − 8a = 1,1 → 8a = 7,9 → a = 7,9/8 = 0,9875.\nJadi hit ratio minimal 98,75%. (Cara lain: 1 + (1 − a)·8 = 1,1 menghasilkan jawaban yang sama.)"},
-{bab:14, sub:"14.2.7 Direct-mapped", q:"Direct-mapped cache punya 64 line, tiap line 1 word (4 byte), alamat 32 bit (byte address). Berapa bit TAG-nya?",
- opts:["26 bit","24 bit","27 bit","30 bit"], a:1,
- exp:"Pecah alamat: tag | index | offset.\n• Offset byte dalam word 4 byte = 2 bit.\n• 64 line → index = log2(64) = 6 bit.\n• Tag = 32 − 6 − 2 = 24 bit."},
-{bab:14, sub:"14.2.7 Direct-mapped", q:"Pada DM cache 64 line × 1 word, alamat 0x400C dipetakan ke line berapa dan tag-nya berapa?",
- opts:["Line 12, tag 0x40","Line 3, tag 0x40","Line 3, tag 0x100","Line 0, tag 0x400C"], a:1,
- exp:"0x400C = 0100 0000 0000 1100 (biner).\n• Offset = bit [1:0] = 00.\n• Index = bit [7:2] = 000011 = 3.\n• Tag = bit [31:8] = 0x40.\nJadi line 3, tag 0x40. Kalau tag di line 3 juga 0x40 dan valid = 1, berarti hit."},
-{bab:14, sub:"14.2.8 Block Size", q:"DM cache 16 word total dengan block size 4 word (4 line). Alamat 32 bit. Berapa bit offset, index, dan tag?",
- opts:["Offset 2, index 4, tag 26","Offset 4, index 2, tag 26","Offset 4, index 4, tag 24","Offset 2, index 2, tag 28"], a:1,
- exp:"• Satu blok = 4 word = 16 byte → offset = log2(16) = 4 bit (2 bit atas memilih word, 2 bit bawah byte).\n• 16 word / 4 word per line = 4 line → index = 2 bit.\n• Tag = 32 − 4 − 2 = 26 bit."},
-{bab:14, sub:"14.2.7 Direct-mapped", q:"Mengapa index cache diambil dari bit alamat RENDAH (tepat di atas offset), bukan bit tinggi?",
- opts:["Supaya tag lebih pendek","Karena bit tinggi selalu nol","Supaya alamat yang berdekatan (locality) masuk ke line yang berbeda dan bisa ada di cache bersamaan","Supaya cache tidak butuh valid bit"], a:2,
- exp:"Prinsip locality: program cenderung mengakses alamat yang berdekatan. Alamat berdekatan hanya berbeda di bit rendahnya. Dengan memakai bit rendah sebagai index, alamat-alamat berdekatan (mis. 8 instruksi dalam loop) jatuh ke line berbeda sehingga semuanya bisa tersimpan sekaligus."},
-{bab:14, sub:"14.2.8 Cache Conflicts", q:"Loop 3 instruksi di word address 1024 mengakses data di word address 2048 secara bergantian. Cache: direct-mapped 1024 line, block 1 word. Berapa hit ratio di steady state?",
- opts:["100%","50%","0%","33%"], a:2,
- exp:"Index = alamat mod 1024. Alamat 1024 dan 2048 sama-sama map ke line 0 (begitu juga 1025 & 2049, dst.). Instruksi dan data selalu saling mengusir dari line yang sama, jadi setiap akses miss. Ini conflict miss, dan hit ratio jatuh ke 0%. Kalau data ada di alamat 37, tidak ada konflik dan hit ratio 100%."},
-{bab:14, sub:"14.2.9 Associative", q:"Cache 2-way set-associative dengan total 64 line (1 word per line). Berapa bit index-nya?",
- opts:["6 bit","5 bit","4 bit","7 bit"], a:1,
- exp:"Index memilih SET, bukan line.\nJumlah set = total line / jumlah way = 64 / 2 = 32 set.\nBit index = log2(32) = 5 bit.\nSetiap set punya 2 line (satu di tiap way), jadi ada 2 tag yang dibandingkan."},
-{bab:14, sub:"14.2.9 Associative", q:"Organisasi cache mana yang TIDAK membutuhkan replacement policy (LRU/FIFO/random)?",
- opts:["Fully-associative","2-way set-associative","Direct-mapped","8-way set-associative"], a:2,
- exp:"Di direct-mapped, setiap alamat hanya punya SATU tempat (line ditentukan index), jadi tidak ada pilihan line mana yang diganti. Di SA dan FA ada beberapa kandidat line, sehingga perlu policy seperti LRU."},
-{bab:14, sub:"14.2.10 Write Strategies", q:"Pada strategi write-back dengan dirty bit, kapan data ditulis ke main memory?",
- opts:["Setiap kali CPU menulis ke cache","Hanya saat line yang dirty (dirty = 1) dipilih untuk diganti","Setiap 10 ms seperti refresh DRAM","Tidak pernah"], a:1,
- exp:"Write-back hanya mengubah cache, CPU langsung lanjut. Dirty bit = 1 menandakan isi cache sudah berbeda dari memori. Saat line itu di-evict (diganti karena miss), barulah ditulis ke memori, dan hanya jika dirty = 1. Ini meminimalkan akses memori. Menulis ke memori setiap write adalah write-through."},
-{bab:14, sub:"14.2.11 Worked Examples", q:"Program: kode mulai 0x1000, array A di 0x2000, array B di 0x3000, semuanya diakses dalam loop. Ketiga cache punya kapasitas 64 word (1 word/line). Mana yang bisa mencapai 100% hit di steady state?",
- opts:["Direct-mapped 64 line","2-way, 32 set (LRU)","4-way, 16 set (LRU)","Tidak ada yang bisa"], a:2,
- exp:"Alamat 0x1000, 0x2000, 0x3000 punya index yang sama (0) di ketiga cache, sehingga ada 3 region yang berebut set yang sama. DM hanya punya 1 tempat per index, 2-way punya 2, keduanya kurang. 4-way punya 4 tempat per set, cukup untuk 3 region, jadi setelah iterasi pertama semuanya hit."},
-{bab:14, sub:"14.2.11 Worked Examples", q:"Cache 2-way LRU. Loop berisi 5 instruksi dan 1 LD yang setiap iterasi membaca alamat data BARU. Berapa perkiraan hit ratio di steady state?",
- opts:["1/6","5/6","100%","1/2"], a:1,
- exp:"Setiap iterasi ada 6 akses: 5 instruction fetch + 1 data load.\nDi 2-way, instruksi menempati satu way dan data masuk ke way lain, jadi instruksi tidak terusir dan selalu hit (5 hit).\nData selalu alamat baru, jadi selalu miss (1 miss).\nHit ratio ≈ 5/6."},
+const DEF_POOL = [
+// ===== LEVEL 1 · Dasar: definisi & istilah (no. 1–50) =====
+{lv:1,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Apa fungsi REGISTER di dalam CPU?",
+ o:["Penyimpanan tercepat di dalam CPU untuk menyimpan operand dan hasil instruksi yang sedang diproses", "Memori SRAM kecil di antara CPU dan DRAM yang menyimpan salinan blok data yang baru diakses", "Memori utama berukuran gigabyte yang menyimpan program dan data yang sedang berjalan", "Penyimpanan non-volatile yang tetap menyimpan file program saat komputer dimatikan"],
+ h:"Pikirkan: komponen penyimpanan mana yang posisinya PALING dekat dengan ALU?",
+ e:"Register adalah ‘meja kerja’ CPU. Kapasitasnya sangat kecil (di Beta hanya 32 register × 32 bit, totalnya ribuan bit saja), tetapi aksesnya paling cepat, sekitar 20 ps, karena dibuat dari sequential logic langsung di dalam datapath.\n\nSetiap instruksi seperti ADD R1, R2, R3 mengambil operand dari register dan menulis hasilnya kembali ke register.",
+ w:"Memori SRAM kecil di antara CPU dan DRAM itu definisi cache. Memori gigabyte untuk program yang berjalan itu DRAM (main memory). Penyimpanan non-volatile itu flash/hard disk.",
+ t:"Register = paling kecil, paling cepat, paling mahal per bit. Ada di puncak hierarki memori.",
+ g:["Register","Penyimpanan tercepat di dalam CPU (ribuan bit, ~20 ps) untuk operand dan hasil instruksi."]},
 
-// ===================== BAB 15 =====================
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Urutan 5 stage pipeline Beta yang benar adalah…",
- opts:["IF → ALU → RF → MEM → WB","IF → RF → ALU → MEM → WB","RF → IF → ALU → WB → MEM","IF → RF → MEM → ALU → WB"], a:1,
- exp:"IF (Instruction Fetch) mengambil instruksi → RF (Register File) membaca operand → ALU menghitung (termasuk alamat LD/ST) → MEM mengakses memori data → WB (Write Back) menulis hasil ke register tujuan."},
-{bab:15, sub:"15.2.1 Beta Performance", q:"Waktu eksekusi = #Instruksi × CPI × t_CLK. Pipelining terutama memperbaiki komponen yang mana?",
- opts:["#Instruksi","CPI (malah turun jadi < 1)","t_CLK (periode clock jadi lebih pendek)","Ukuran memori"], a:2,
- exp:"Pipelining memecah eksekusi jadi beberapa stage yang masing-masing hanya berisi 1–2 komponen, sehingga periode clock ditentukan stage paling lambat, bukan total semua komponen. CPI idealnya tetap 1 (malah bisa naik sedikit karena hazard). #Instruksi ditentukan ISA dan compiler."},
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Pada pipeline 5 stage tanpa hazard, berapa latency satu instruksi dan berapa throughput-nya?",
- opts:["Latency 1 cycle, throughput 1/5 instruksi per cycle","Latency 5 cycle, throughput 1 instruksi per cycle","Latency 5 cycle, throughput 5 instruksi per cycle","Latency 1 cycle, throughput 5 instruksi per cycle"], a:1,
- exp:"Satu instruksi butuh melewati 5 stage, jadi latency-nya 5 cycle. Tapi karena eksekusi di-overlap, setiap cycle ada satu instruksi yang selesai, jadi throughput = 1 instruksi/cycle (dengan cycle yang jauh lebih pendek dari Beta single-cycle)."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"ADDC masuk IF di cycle 1. Kapan ADDC menulis hasilnya ke register file?",
- opts:["Akhir cycle 3","Akhir cycle 4","Akhir cycle 5","Awal cycle 2"], a:2,
- exp:"IF = cycle 1, RF = cycle 2, ALU = cycle 3, MEM = cycle 4, WB = cycle 5. Register ditulis di AKHIR cycle saat instruksi di stage WB, yaitu akhir cycle 5. Nilai baru baru bisa dibaca dari register file mulai cycle 6."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"ADDC menulis R2, lalu SUBC tepat sesudahnya membaca R2. Pipeline TANPA bypass, hanya stall. Berapa NOP (bubble) yang masuk?",
- opts:["1","2","3","0"], a:2,
- exp:"SUBC sampai di RF pada cycle 3, tapi R2 baru ditulis ADDC di akhir cycle 5. SUBC harus ditahan di RF selama cycle 3, 4, 5 dan baru bisa membaca R2 di cycle 6. Selama 3 cycle stall itu, RF mengirim NOP ke ALU, jadi ada 3 bubble."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Kasus yang sama (ADDC lalu SUBC yang memakai hasilnya) tapi pipeline punya FULL BYPASS. Apa yang terjadi?",
- opts:["Tetap stall 3 cycle","Stall 2 cycle","Tidak perlu stall; nilai R2 diambil lewat bypass dari stage ALU","Tidak perlu stall; nilai diambil dari register file"], a:2,
- exp:"Di cycle 3, ADDC ada di stage ALU dan output ALU-nya sudah berisi nilai R2 yang baru. SUBC ada di RF pada cycle yang sama. Bypass MUX mengalirkan output ALU langsung ke RF (forwarding), jadi SUBC tidak perlu menunggu."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"LD R2 langsung diikuti SUBC yang memakai R2. Pipeline sudah full bypass. Berapa bubble yang tetap terjadi?",
- opts:["0","1","2","3"], a:2,
- exp:"Ini load-to-use hazard. Data dari LD baru tersedia di datapath saat LD ada di stage WB (memori dibaca di MEM, hasilnya keluar di WB). SUBC harus menunggu di RF sampai LD di WB, lalu memakai bypass dari WB. Akibatnya 2 NOP. Jadi full bypass pun tetap butuh logika stall."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Instruksi di RF membaca R5, dan R5 adalah register tujuan instruksi di stage ALU DAN di stage MEM. Bypass mana yang dipilih?",
- opts:["Dari MEM, karena lebih stabil","Dari ALU, karena itu hasil instruksi yang paling baru","Dari WB","Dari register file"], a:1,
- exp:"Kita ingin nilai yang paling baru menurut urutan program. Instruksi di ALU datang SETELAH instruksi di MEM, jadi hasilnya yang paling baru. Prioritas bypass: ALU → MEM → WB → register file."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Loop 3 instruksi (diakhiri BNE). Control hazard diatasi dengan selalu stall IF 1 cycle untuk setiap branch. Berapa CPI efektifnya?",
- opts:["1","4/3","3/2","2"], a:1,
- exp:"Setiap iterasi: 3 instruksi berguna + 1 NOP dari stall branch = 4 cycle untuk 3 instruksi. CPI = 4/3 ≈ 1,33, naik 33% dibanding ideal."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Dengan speculation \"instruksi berikutnya selalu di PC+4\", kapan instruksi setelah branch di-annul (diganti NOP)?",
- opts:["Selalu, untuk setiap branch","Hanya jika branch DIAMBIL (taken) atau JMP","Hanya jika branch TIDAK diambil","Tidak pernah"], a:1,
- exp:"Tebakan PC+4 benar kalau branch tidak diambil, jadi instruksi yang sudah di-fetch dibiarkan jalan. Kalau branch diambil (atau JMP), tebakan salah dan instruksi di IF di-annul jadi NOP. Ini aman karena side effect (tulis register/memori) baru terjadi di stage akhir."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Apa kelemahan utama branch delay slot dibanding branch prediction?",
- opts:["Membuat CPU tidak bisa memakai bypass","Hanya sekitar setengah slot bisa diisi instruksi berguna, sisanya NOP, dan ISA jadi terikat ke implementasi","Membutuhkan cache yang lebih besar","Tidak bisa dipakai untuk loop"], a:1,
- exp:"Delay slot mengubah ISA: instruksi setelah branch selalu dieksekusi. Compiler sering tidak menemukan instruksi yang cocok (sekitar 50%), jadi diisi NOP dan kode membesar. Kalau pipeline makin dalam, slot bertambah dan makin sulit diisi. ISA hidup lebih lama dari implementasi, jadi branch prediction lebih baik."},
-{bab:15, sub:"15.2.5 Exceptions", q:"LD akan memicu memory exception di stage MEM. Instruksi sesudahnya punya opcode ilegal yang terdeteksi LEBIH DULU di RF. Exception mana yang akhirnya dilayani?",
- opts:["Illegal opcode, karena terdeteksi lebih dulu","Memory exception dari LD, karena LD adalah instruksi yang lebih awal di program","Keduanya dilayani bersamaan","Tidak ada, pipeline di-reset"], a:1,
- exp:"Pipeline harus berperilaku seperti eksekusi berurutan. Begitu LD gagal, semua instruksi SETELAH LD dianggap tidak pernah dieksekusi, termasuk instruksi ilegal itu. Jadi exception dari instruksi yang lebih awal (lebih jauh di pipeline) yang menang, meskipun terdeteksi belakangan."},
-{bab:15, sub:"15.2.5 Exceptions", q:"Saat sebuah instruksi menyebabkan exception di pipeline Beta, instruksi itu diganti dengan apa?",
- opts:["NOP biasa","BNE \"ajaib\" yang hanya menyimpan PC+4 ke XP; instruksi di stage sebelumnya di-annul, lalu PC diisi alamat handler","JMP ke alamat 0","Instruksi HALT"], a:1,
- exp:"Instruksi penyebab exception diganti BNE khusus yang efek sampingnya hanya menulis PC+4 ke register XP. Instruksi di stage-stage sebelumnya di-flush (diganti NOP), lalu PC diarahkan ke exception handler. Interrupt eksternal diperlakukan sebagai exception di stage IF."},
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Apa yang dimaksud dengan CACHE?",
+ o:["SRAM kecil dan cepat yang menyimpan salinan blok data yang baru diakses oleh CPU", "Penyimpanan di dalam datapath CPU yang menjadi sumber operand langsung untuk ALU", "Memori besar (DRAM) tempat seluruh program dan data disimpan selama program berjalan", "Tabel di main memory yang memetakan setiap virtual page ke physical page"],
+ h:"Kata kuncinya: kecil, cepat, dan menyimpan SALINAN.",
+ e:"Cache adalah SRAM kecil yang diletakkan di antara CPU dan main memory (DRAM). Isinya adalah salinan blok data yang baru diakses.\n\nKarena program cenderung mengakses data yang sama atau berdekatan lagi (locality), sebagian besar akses bisa dilayani cache dengan cepat tanpa harus menunggu DRAM yang lambat.\n\nHasilnya: memori terasa secepat SRAM tetapi sebesar DRAM.",
+ w:"Sumber operand langsung untuk ALU itu register. Memori besar tempat seluruh program disimpan itu DRAM (main memory). Tabel VPN→PPN itu page map (page table).",
+ t:"Cache = ‘contekan’ CPU: salinan kecil dari data yang sering dipakai.",
+ g:["Cache","SRAM kecil dan cepat yang menyimpan salinan blok data yang baru diakses."]},
 
-// ===================== BAB 16 =====================
-{bab:16, sub:"16.2.1 Memory Hierarchy", q:"Mengapa miss pada virtual memory (page fault) ditangani SOFTWARE, bukan hardware seperti cache miss?",
- opts:["Karena hardware tidak bisa membaca disk","Karena akses disk sangat lambat, sehingga ribuan instruksi handler tetap kecil biayanya dan software bisa memakai strategi yang lebih pintar","Karena page fault tidak pernah terjadi","Karena TLB tidak mendukungnya"], a:1,
- exp:"Akses disk ~100.000× lebih lambat dari DRAM. Dibanding itu, menjalankan ribuan instruksi handler di CPU hampir gratis. Strateginya: hit ditangani hardware (cepat, sederhana), miss ditangani software (fleksibel, bisa pakai algoritma replacement yang canggih)."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Virtual address 32 bit, ukuran page 4 KB. Berapa bit VPN-nya?",
- opts:["12 bit","20 bit","22 bit","32 bit"], a:1,
- exp:"4 KB = 2^12 byte → offset = 12 bit.\nVPN = 32 − 12 = 20 bit.\nJadi ada 2^20 virtual page (≈ 1 juta)."},
-{bab:16, sub:"16.2.4 Building the MMU", q:"VA 32 bit, PA 30 bit, page 4 KB. Setiap entri page map berisi PPN + R + D. Berapa jumlah entri dan bit per entri?",
- opts:["2^18 entri, 20 bit","2^20 entri, 20 bit","2^20 entri, 18 bit","2^12 entri, 32 bit"], a:1,
- exp:"p = 12, v = 32 − 12 = 20, m = 30 − 12 = 18.\n• Jumlah entri = jumlah virtual page = 2^v = 2^20.\n• Bit per entri = m + 2 = 18 + 1 (R) + 1 (D) = 20 bit.\nTotal ≈ 20 juta bit, terlalu besar untuk SRAM khusus, jadi page map disimpan di main memory."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"VA 12 bit (offset 8 bit, VPN 4 bit). Page map: VPN 2 → R = 1, PPN = 4. Instruksi LD mengakses VA 0x2C8. Berapa physical address-nya?",
- opts:["0x2C8","0x4C8","0x42C","0x0C8"], a:1,
- exp:"Offset 8 bit = 2 digit hex terakhir → offset = 0xC8, VPN = 0x2.\nVPN 2 resident di PPN 4.\nPA = PPN ‖ offset = 0x4 ‖ 0xC8 = 0x4C8.\nIngat: offset tidak pernah berubah saat translasi."},
-{bab:16, sub:"16.2.4 Building the MMU", q:"Page size 2^10 byte (p = 10). TLB berisi VPN 0x6 → PPN 0x2. Berapa PA untuk VA 0x1804?",
- opts:["0x804","0x1804","0x204","0x2804"], a:0,
- exp:"0x1804 = 0001 1000 0000 0100.\n• Offset = 10 bit terbawah = 00 0000 0100 = 0x004.\n• VPN = sisa bit = 000110 = 0x6.\nTLB hit: PPN = 0x2.\nPA = 0x2 × 2^10 + 0x004 = 0x800 + 0x4 = 0x804.\n(Karena p = 10 bukan kelipatan 4, pecah alamatnya dalam biner.)"},
-{bab:16, sub:"16.2.4 Building the MMU", q:"p = 10, v = 22, m = 14. Berapa bagian (fraksi) dari virtual memory yang bisa resident di memori fisik pada satu waktu?",
- opts:["1/2^4","1/2^8","1/2^14","1/2^22"], a:1,
- exp:"Jumlah virtual page = 2^v = 2^22.\nJumlah physical page = 2^m = 2^14.\nFraksi = 2^14 / 2^22 = 1/2^8 = 1/256."},
-{bab:16, sub:"16.2.4 Building the MMU", q:"p = 10, v = 22, m = 14, entri page map = PPN + R + D. Page table menempati berapa page?",
- opts:["2^10 page","2^13 page","2^22 page","2^16 page"], a:1,
- exp:"Bit per entri = m + 2 = 16 bit = 2 byte.\nUkuran tabel = 2^22 entri × 2 byte = 2^23 byte.\nSatu page = 2^10 byte.\nJumlah page = 2^23 / 2^10 = 2^13 page."},
-{bab:16, sub:"16.2.3 Page Faults", q:"Page fault handler memilih halaman korban (LRU) yang dirty bit-nya D = 1. Apa yang harus dilakukan PERTAMA terhadap korban itu?",
- opts:["Langsung timpa dengan halaman baru","Tulis isi halaman korban ke disk (write-back), lalu set R korban = 0","Set D = 0 saja","Hapus entri dari TLB lalu selesai"], a:1,
- exp:"D = 1 berarti isi halaman di memori sudah berubah dibanding salinan di disk. Kalau langsung ditimpa, perubahan itu hilang. Jadi tulis dulu ke disk, tandai korban tidak resident (R = 0), baru baca halaman yang diminta ke physical page tersebut, update page map, lalu ulangi instruksi yang memicu fault. Kalau D = 0, langkah write-back dilewati."},
-{bab:16, sub:"16.2.4 Building the MMU", q:"Apa fungsi TLB (translation look-aside buffer)?",
- opts:["Menyimpan data yang sering dipakai seperti cache L1","Cache kecil untuk translasi VPN → PPN, sehingga tidak perlu membaca page map di memori setiap akses","Menyimpan isi disk","Mengganti peran page fault handler"], a:1,
- exp:"Kalau page map ada di main memory, setiap akses virtual butuh 2 akses fisik (baca entri page map, lalu data). TLB menyimpan translasi VPN → PPN yang baru dipakai. Biasanya fully-associative dan hit ratio-nya > 99%, sehingga hampir selalu cukup 1 akses fisik."},
-{bab:16, sub:"16.2.6 MMU Improvements", q:"Apa keuntungan menambahkan context number ke tag TLB?",
- opts:["TLB bisa lebih kecil","Saat context switch, TLB tidak perlu di-flush karena entri milik context lain otomatis tidak cocok","Page fault tidak akan terjadi lagi","Page map tidak perlu disimpan di memori"], a:1,
- exp:"Tanpa context number, setiap ganti process semua entri TLB harus dibuang (karena VPN yang sama berarti hal berbeda di process lain), sehingga hit ratio anjlok. Dengan context number sebagai bagian tag, cukup ganti register context-number; entri process lain tetap tersimpan tapi tidak cocok."},
-{bab:16, sub:"16.2.6 MMU Improvements", q:"Pada cache yang lookup-nya di-overlap dengan translasi MMU, cara yang benar untuk menambah kapasitas cache adalah…",
- opts:["Menambah jumlah line (bit index)","Memperbesar block size","Menambah associativity (jumlah way)","Memperkecil ukuran page"], a:2,
- exp:"Agar lookup bisa paralel dengan MMU, bit index + block offset cache harus berada di dalam page offset (yang tidak berubah saat translasi). Menambah line atau block size menambah bit itu, jadi dibatasi ukuran page. Menambah way menambah kapasitas tanpa menambah bit index."},
-{bab:16, sub:"16.2.7 Worked Examples", q:"VA 16 bit, PA 20 bit, page 256 byte. Kalau page diperbesar jadi 512 byte (alamat tetap), apa yang terjadi pada jumlah entri page map?",
- opts:["Tetap 2^8","Berlipat jadi 2^9","Turun setengah jadi 2^7","Turun jadi 2^4"], a:2,
- exp:"Awal: offset 8 bit → VPN = 16 − 8 = 8 bit → 2^8 entri.\nSetelah: offset 9 bit → VPN = 7 bit → 2^7 entri (setengahnya).\nBit per entri juga turun 1 karena PPN = 20 − 9 = 11 bit. Jumlah akses page map per translasi tidak berubah."},
+{lv:1,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Memori disebut VOLATILE jika…",
+ o:["Isinya hilang ketika daya listrik dimatikan","Isinya tetap tersimpan walaupun daya dimatikan","Isinya hanya bisa dibaca dan tidak bisa ditulis","Isinya selalu dienkripsi"],
+ h:"Volatile = mudah ‘menguap’.",
+ e:"Volatile berarti datanya hilang begitu listrik mati. SRAM dan DRAM termasuk volatile, sehingga saat komputer di-restart isi RAM kosong lagi.\n\nKebalikannya adalah non-volatile (flash, SSD, hard disk) yang tetap menyimpan data tanpa daya. Itulah sebabnya file disimpan di disk, bukan di RAM.",
+ w:"‘Tetap tersimpan’ itu justru non-volatile. ‘Hanya bisa dibaca’ itu ROM. Enkripsi tidak ada hubungannya.",
+ t:"Volatile = RAM (SRAM, DRAM). Non-volatile = Flash, HDD.",
+ g:["Volatile","Memori yang isinya hilang saat daya dimatikan (SRAM, DRAM)."]},
 
-// ===================== BAB 17 =====================
-{bab:17, sub:"17.2.2 Processes", q:"Manakah yang termasuk STATE sebuah process yang harus disimpan OS saat berganti process?",
- opts:["Hanya register CPU dan PC","Hanya isi virtual address space","Register dan PC, isi virtual address space, state MMU (context/page map), dan state I/O","Hanya isi cache"], a:2,
- exp:"Process mencakup semua resource program yang berjalan: register CPU dan PC, isi address space (code, data, stack, heap), state MMU (context-number, page-directory, page map), dan state I/O (file terbuka, koneksi jaringan, event keyboard/mouse). Semua ini yang membuat process terasa punya \"virtual machine\" sendiri."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Saat timer interrupt dikenali (CPU di user mode), apa yang dilakukan HARDWARE Beta?",
- opts:["Menyimpan semua register ke memori","Menyimpan PC+4 ke XP (R30) dan mengisi PC dengan 0x80000008 (kernel mode)","Memanggil Scheduler() secara langsung","Menghentikan CPU sampai tombol ditekan"], a:1,
- exp:"Hardware interrupt di Beta sangat minimal: PCSEL = 4 mengisi PC dengan alamat handler (timer = 0x80000008, bit 31 = 1 berarti kernel mode), PC+4 ditulis ke XP (R30), dan MWR = 0 supaya ST yang diinterupsi batal. Menyimpan register dan memanggil Scheduler dikerjakan SOFTWARE handler."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Mengapa interrupt handler menjalankan XP = XP − 4 sebelum JMP(XP)?",
- opts:["Supaya melompati instruksi yang diinterupsi","Karena XP berisi PC+4, dan instruksi yang diinterupsi belum dieksekusi sehingga harus diulang","Supaya kembali ke kernel","Karena R31 selalu nol"], a:1,
- exp:"Hardware menyimpan PC+4 ke XP. Instruksi yang sedang diinterupsi belum selesai dieksekusi, jadi program harus dilanjutkan TEPAT di instruksi itu. XP − 4 menunjuk kembali ke instruksi tersebut."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa perbedaan UserMState dan PCB (ProcTbl) di OS Beta?",
- opts:["Keduanya sama persis","UserMState = tempat simpan sementara register process yang sedang diinterupsi; PCB = simpanan jangka panjang state tiap process","UserMState menyimpan page map, PCB menyimpan register","PCB hanya dipakai saat reset"], a:1,
- exp:"Setiap interrupt, handler menyimpan register ke UserMState (sementara). Saat Scheduler() dipanggil, isi UserMState dipindah ke PCB milik process saat ini (ProcTbl[CUR]), lalu CUR = (CUR + 1) mod N, dan UserMState diisi dari PCB process berikutnya. Saat handler restore, yang jalan sekarang process baru."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Mengapa interrupt dimatikan saat CPU berjalan di kernel mode (supervisor bit = 1)?",
- opts:["Supaya OS lebih cepat","Supaya interrupt kedua tidak menimpa UserMState saat interrupt pertama belum selesai ditangani","Karena kernel tidak memakai register","Karena timer mati di kernel mode"], a:1,
- exp:"Kalau interrupt kedua datang di tengah penanganan interrupt pertama, handler akan menyimpan register lagi ke UserMState dan menimpa state process user yang belum dipindahkan. Konsekuensinya: kalau OS masuk loop tak berujung, mesin freeze dan hanya bisa di-reset."},
-{bab:17, sub:"17.2.4 Illegal Instructions", q:"Ke alamat mana Beta melompat saat menemukan illegal instruction (UUO)?",
- opts:["0x80000000","0x80000004","0x80000008","0x00000004"], a:1,
- exp:"Vektor Beta: 0x80000000 = reset, 0x80000004 = illegal instruction, 0x80000008 = timer interrupt. Bit 31 = 1 di semua alamat itu sehingga handler berjalan di kernel mode. PC+4 instruksi ilegal disimpan di XP, sama seperti interrupt."},
-{bab:17, sub:"17.2.4 Illegal Instructions", q:"Illop handler membaca instruksi ilegal dari memori user dengan alamat XP − 4. Mengapa perlu memanggil VtoP dulu?",
- opts:["Karena XP − 4 adalah alamat virtual milik context process user, sedangkan kernel perlu alamat fisik","Karena XP selalu nol","Supaya instruksi dieksekusi ulang","Karena VtoP menyimpan register"], a:0,
- exp:"PC yang tersimpan di XP adalah alamat VIRTUAL dalam context process yang diinterupsi. Kernel berjalan di context berbeda, jadi harus menerjemahkannya dengan VtoP (VPN dan offset) untuk mendapat alamat fisik, lalu membaca instruksinya. Setelah itu opcode dipakai sebagai index dispatch table."},
-{bab:17, sub:"17.2.5 Supervisor Calls", q:"Bagaimana supervisor call (SVC) diimplementasikan di Beta?",
- opts:["Dengan instruksi JMP biasa ke alamat kernel","Sebagai illegal instruction dengan opcode 1; bit rendahnya berisi nomor layanan","Dengan timer interrupt","Lewat MMU page fault"], a:1,
- exp:"Program user tidak boleh lompat langsung ke kode kernel. Solusinya memakai mekanisme illop: opcode 1 dicadangkan untuk SVC. Hardware melihatnya sebagai illegal instruction → masuk I_IllOp → dispatch ke sub-handler SVC → bit rendah instruksi dipakai sebagai index tabel layanan SVC."},
-{bab:17, sub:"17.2.5 Supervisor Calls", q:"Process memanggil SVC ReadCh, tapi belum ada tombol yang ditekan. Apa yang dilakukan OS (I_Wait)?",
- opts:["Menunggu di dalam handler sampai tombol ditekan","Mengatur agar SVC itu dieksekusi ulang di giliran berikutnya (XP − 4), lalu memanggil Scheduler() untuk menjalankan process lain","Mengembalikan error dan menghentikan process","Mematikan interrupt keyboard"], a:1,
- exp:"Menunggu di dalam handler akan membekukan mesin karena kernel tidak bisa diinterupsi. Jadi I_Wait mengurangi XP sebesar 4 supaya instruksi SVC diulang, lalu memanggil Scheduler() agar process lain jalan. Saat process ini dapat giliran lagi, SVC dicoba ulang. Yield() dan Halt() juga memakai mekanisme yang mirip."},
-{bab:17, sub:"17.2.6 Worked Examples", q:"SVC SamplePC: R0 berisi nomor process p, hasil PC process p dikembalikan di R1. Dari mana PC process p dibaca, dan ditaruh di mana?",
- opts:["Dibaca dari UserMState.Regs[XP], ditaruh di ProcTbl[p].Regs[1]","Dibaca dari ProcTbl[p].State.Regs[XP], ditaruh di UserMState.Regs[1]","Dibaca dari PC hardware, ditaruh di R0","Dibaca dari TLB, ditaruh di XP"], a:1,
- exp:"PC berikutnya milik process p tersimpan di register XP-nya, yang ada di PCB: ProcTbl[p].State.Regs[XP]. Hasil harus kembali ke R1 process pemanggil. Register pemanggil sedang tersimpan sementara di UserMState, jadi tulis ke UserMState.Regs[1]; nilainya otomatis masuk ke R1 saat register di-restore."}
+{lv:1,bab:14,sub:"14.2.4 Non-volatile Storage",
+ q:"Manakah yang termasuk memori NON-VOLATILE?",
+ o:["Flash memory","SRAM","DRAM","Register file"],
+ h:"Cari yang tetap menyimpan data walau listrik dicabut.",
+ e:"Flash menyimpan muatan listrik di floating gate di dalam MOSFET. Muatan ini terperangkap dan tahan bertahun-tahun tanpa daya, jadi flash bersifat non-volatile. Contoh lainnya hard disk.\n\nSRAM, DRAM, dan register semuanya volatile.",
+ w:"SRAM dan DRAM butuh daya agar datanya bertahan (DRAM bahkan harus di-refresh). Register juga hilang saat daya mati.",
+ t:"Flash = floating gate = data ‘terkunci’ tanpa listrik.",
+ g:["Non-volatile","Memori yang tetap menyimpan data tanpa daya (flash, hard disk)."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Apa yang dimaksud dengan CACHE HIT?",
+ o:["Data yang diminta CPU sudah ada di cache, sehingga langsung dikirim tanpa ke memori", "Data tidak ada di cache, sehingga blok diambil dari memori lalu disimpan di cache", "Alamat yang diminta tidak resident di main memory sehingga OS memuatnya dari disk", "Line di cache diganti dan isinya ditulis balik ke memori karena dirty"],
+ h:"Hit = ‘kena’, datanya ketemu.",
+ e:"Saat CPU meminta data dari sebuah alamat, cache membandingkan alamat itu dengan tag yang tersimpan. Jika cocok (dan valid bit = 1), itu cache HIT: data langsung dikirim ke CPU dalam waktu hit time yang singkat.\n\nContoh: cache 4 ns, memori 40 ns. Hit = 4 ns.",
+ w:"Data tidak ada di cache = cache miss. Halaman tidak resident = page fault (virtual memory). Menulis balik line dirty = write-back saat evict.",
+ t:"Hit = ketemu di cache (cepat). Miss = tidak ketemu (lambat).",
+ g:["Cache hit","Data yang diminta sudah ada di cache, langsung dikirim ke CPU."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Apa yang terjadi saat CACHE MISS?",
+ o:["Blok data diambil dari level memori berikutnya, disimpan di cache (mungkin mengganti data lama), lalu dikirim ke CPU","CPU langsung berhenti dan program di-restart","Data diambil dari register terdekat","Cache otomatis dikosongkan seluruhnya"],
+ h:"Kalau data tidak ada di ‘contekan’, CPU harus mencarinya ke tempat yang lebih jauh.",
+ e:"Saat miss, cache harus:\n1. Memilih satu line untuk diganti (kalau penuh).\n2. Mengambil blok dari level berikutnya (L2 atau DRAM).\n3. Menyimpan blok itu bersama tag-nya.\n4. Mengirim data ke CPU.\n\nKarena harus ke memori yang lebih lambat, miss jauh lebih mahal. Contoh: cache 4 ns + memori 40 ns = 44 ns.",
+ w:"Miss tidak menghentikan program, tidak mengambil dari register, dan tidak mengosongkan seluruh cache.",
+ t:"Miss = bayar hit time + miss penalty.",
+ g:["Cache miss","Data tidak ada di cache, harus diambil dari level berikutnya lalu disimpan di cache."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"HIT RATIO adalah…",
+ o:["Jumlah hit dibagi jumlah total akses memori","Jumlah miss dibagi jumlah hit","Waktu akses cache dibagi waktu akses memori","Ukuran cache dibagi ukuran memori"],
+ h:"Ratio = perbandingan terhadap total.",
+ e:"Hit ratio = hits ÷ total akses. Misalnya dari 100 akses, 97 hit → hit ratio 97%.\n\nMiss ratio = 1 − hit ratio = 3%.\n\nBenchmark SPEC CPU2000 menunjukkan L1 cache biasanya punya hit ratio sekitar 97,5%.",
+ w:"Miss/hit bukan definisi baku. Rasio waktu atau ukuran bukan hit ratio.",
+ t:"Hit ratio + miss ratio = 1 (100%).",
+ g:["Hit ratio","Hits ÷ total akses. Miss ratio = 1 − hit ratio."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Apa yang dimaksud dengan MISS PENALTY?",
+ o:["Waktu tambahan untuk ke level memori berikutnya saat terjadi miss", "Waktu untuk mengecek tag di cache, yang selalu dibayar di setiap akses", "Persentase akses yang tidak ditemukan di cache dari seluruh akses memori", "Rata-rata waktu akses memori dengan memperhitungkan hit dan miss"],
+ h:"Penalty = ‘hukuman’ waktu yang dibayar ketika data tidak ketemu.",
+ e:"Miss penalty adalah biaya waktu TAMBAHAN saat miss, yaitu waktu ke level memori berikutnya.\n\nHit time selalu dibayar (cache selalu dicek dulu). Miss penalty hanya dibayar saat miss. Karena itu rumusnya:\nAMAT = HitTime + MissRatio × MissPenalty.\n\nUntuk cache bertingkat, miss penalty L1 = AMAT dari L2.",
+ w:"Waktu cek tag yang selalu dibayar = hit time. Persentase akses yang miss = miss ratio. Rata-rata waktu akses = AMAT.",
+ t:"Hit time = selalu dibayar. Miss penalty = dibayar kalau miss saja.",
+ g:["Miss penalty","Waktu tambahan ke level memori berikutnya saat miss."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Kepanjangan dan arti AMAT adalah…",
+ o:["Average Memory Access Time: rata-rata waktu akses memori dengan memperhitungkan hit dan miss", "Average Miss Access Time: rata-rata waktu yang dibutuhkan khusus ketika terjadi miss", "Address Mapping And Translation: proses MMU menerjemahkan virtual address ke physical", "Average Memory Allocation Table: tabel OS yang mencatat pemakaian memori tiap process"],
+ h:"Ini metrik utama untuk menilai performa cache.",
+ e:"AMAT = Average Memory Access Time.\n\nAMAT = HitTime + MissRatio × MissPenalty\n\nAMAT menunjukkan berapa lama rata-rata satu akses memori dari sudut pandang CPU. Tujuan desain cache adalah membuat AMAT sedekat mungkin dengan hit time.",
+ w:"Waktu khusus saat miss itu miss penalty, bukan AMAT. Translasi alamat dikerjakan MMU, dan tabel alokasi bukan istilah di materi ini.",
+ t:"AMAT = Hit + Miss × Penalty. Hafalkan rumus ini, hampir pasti keluar.",
+ g:["AMAT","Average Memory Access Time = HitTime + MissRatio × MissPenalty."]},
+
+{lv:1,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Apa yang dimaksud dengan MEMORY BOTTLENECK?",
+ o:["Kinerja komputer dibatasi oleh kecepatan transfer data antara CPU dan main memory","Memori penuh sehingga program tidak bisa dibuka","CPU terlalu panas sehingga memori melambat","Jumlah register terlalu banyak"],
+ h:"Bottleneck = leher botol, bagian sempit yang membatasi aliran.",
+ e:"Setiap instruksi harus di-fetch dari memori dan banyak instruksi melakukan LD/ST. Register file hanya muat sedikit data. Akibatnya, CPU sering menunggu memori.\n\nKecepatan komputer modern akhirnya dibatasi oleh bandwidth CPU ↔ main memory (byte per detik). Inilah memory bottleneck, dan alasan utama cache diciptakan.",
+ w:"Memori penuh, CPU panas, atau jumlah register bukan definisi memory bottleneck.",
+ t:"CPU cepat, memori lambat → CPU menunggu → bottleneck → solusinya cache.",
+ g:["Memory bottleneck","Kinerja dibatasi bandwidth CPU ↔ main memory."]},
+
+{lv:1,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Apa perbedaan LATENCY dan BANDWIDTH memori?",
+ o:["Latency = waktu tunggu sampai data pertama tersedia; bandwidth = banyaknya data yang bisa ditransfer per detik","Latency = jumlah data per detik; bandwidth = waktu tunggu","Keduanya sama, hanya beda nama","Latency untuk write, bandwidth untuk read"],
+ h:"Satu tentang ‘berapa lama menunggu’, satu tentang ‘berapa banyak per detik’.",
+ e:"Latency: jeda dari permintaan sampai data tersedia (mis. DRAM ~puluhan ns, hard disk ~10 ms).\nBandwidth: laju transfer setelah data mulai mengalir (mis. hard disk ~100 MB/s setelah head berada di posisi).\n\nAnalogi: latency = lama menunggu kurir datang; bandwidth = berapa banyak paket yang bisa ia bawa sekali jalan.",
+ w:"Pilihan kedua terbalik. Keduanya jelas berbeda. Tidak ada pembagian read/write seperti itu.",
+ t:"Latency = ns/ms (waktu). Bandwidth = byte/s (laju).",
+ g:["Latency","Waktu tunggu dari permintaan sampai data tersedia."]},
+
+{lv:1,bab:14,sub:"14.2.2 SRAM",
+ q:"SRAM adalah singkatan dari… dan apa cirinya?",
+ o:["Static RAM: cepat, tidak perlu refresh, 6 transistor per bit, dipakai untuk cache", "Static RAM: 1 transistor + 1 kapasitor per bit, padat, dipakai untuk main memory", "Synchronous RAM: harus di-refresh tiap 10 ms karena muatannya bocor, dipakai untuk cache", "Serial RAM: non-volatile, menyimpan data di floating gate, dipakai untuk SSD"],
+ h:"‘S’ di sini lawan dari ‘Dynamic’.",
+ e:"SRAM = Static Random Access Memory.\n• Static: data stabil selama ada daya, tidak perlu refresh.\n• Sel 6T: 2 inverter yang saling umpan balik (4 MOSFET) + 2 access FET.\n• Cepat (1–10 ns) tapi besar per bit, jadi kapasitasnya KB–MB.\n• Dipakai untuk cache.",
+ w:"1T1C dan main memory itu ciri DRAM. Refresh karena bocor juga ciri DRAM. Floating gate dan non-volatile itu ciri flash.",
+ t:"SRAM: Static, 6T, cepat, cache.",
+ g:["SRAM","Static RAM: 6 MOSFET/bit, cepat, tidak perlu refresh, dipakai untuk cache."]},
+
+{lv:1,bab:14,sub:"14.2.3 DRAM",
+ q:"DRAM adalah singkatan dari… dan apa cirinya?",
+ o:["Dynamic RAM: 1 transistor + 1 kapasitor per bit, harus di-refresh, untuk main memory", "Dynamic RAM: 6 transistor per bit, tidak perlu refresh, sangat cepat, dipakai untuk cache L1", "Direct RAM: diakses langsung oleh ALU tanpa melalui cache, dipakai untuk register file", "Dynamic RAM: non-volatile, menyimpan data di piringan magnetik, dipakai untuk penyimpanan file"],
+ h:"Dynamic karena isinya pelan-pelan ‘bergerak’ (bocor).",
+ e:"DRAM = Dynamic Random Access Memory.\n• Sel 1T1C: 1 access FET + 1 kapasitor.\n• Sekitar 20× lebih kecil per bit dari SRAM, jadi murah dan bisa sampai GB.\n• Muatan kapasitor bocor → harus di-refresh (~tiap 10 ms).\n• Lebih lambat dari SRAM (~puluhan ns), dipakai sebagai main memory.",
+ w:"6T tanpa refresh itu SRAM. Register file bukan DRAM. Piringan magnetik non-volatile itu hard disk.",
+ t:"DRAM: Dynamic, 1T1C, refresh, main memory.",
+ g:["DRAM","Dynamic RAM: 1 FET + 1 kapasitor/bit, padat, harus di-refresh, untuk main memory."]},
+
+{lv:1,bab:14,sub:"14.2.3 DRAM",
+ q:"Apa yang dimaksud dengan REFRESH pada DRAM?",
+ o:["Membaca lalu menulis ulang isi setiap sel secara berkala agar muatan kapasitor yang bocor dipulihkan","Menghapus seluruh isi DRAM setiap 10 ms","Me-restart komputer secara otomatis","Memindahkan data dari DRAM ke disk"],
+ h:"Kapasitor itu seperti ember bocor.",
+ e:"Bit di DRAM disimpan sebagai muatan pada kapasitor kecil. Muatan ini bocor sedikit demi sedikit. Kalau dibiarkan, nilai 1 bisa berubah jadi 0.\n\nRefresh = setiap sel dibaca lalu ditulis ulang secara periodik (sekitar tiap 10 ms) sehingga muatannya penuh kembali. Karena kebutuhan ini, memori ini disebut ‘dynamic’.",
+ w:"Refresh tidak menghapus data, tidak me-restart, dan tidak memindahkan data ke disk.",
+ t:"Ember bocor → diisi ulang berkala = refresh.",
+ g:["Refresh","Membaca dan menulis ulang sel DRAM berkala (~10 ms) karena muatan bocor."]},
+
+{lv:1,bab:14,sub:"14.2.2 SRAM",
+ q:"Apa fungsi WORDLINE pada array memori (SRAM/DRAM)?",
+ o:["Garis horizontal yang dinyalakan address decoder untuk memilih satu baris sel dan menghubungkannya ke bitline","Garis yang membawa data keluar dari setiap kolom","Kabel daya utama untuk memori","Register yang menyimpan satu word data"],
+ h:"Satu baris = satu lokasi memori. Siapa yang memilih baris?",
+ e:"Array memori tersusun dari baris (lokasi) dan kolom (bit).\n• Address decoder menerima alamat dan menyalakan tepat SATU wordline.\n• Wordline HIGH → access FET di baris itu ON → sel terhubung ke bitline.\n• Wordline LOW → sel terisolasi dan menyimpan nilainya.\n\nData sendiri mengalir lewat bitline (vertikal).",
+ w:"Garis pembawa data per kolom = bitline. Wordline bukan kabel daya, dan bukan register.",
+ t:"Wordline = horizontal = memilih baris. Bitline = vertikal = membawa data.",
+ g:["Wordline","Garis horizontal yang memilih satu baris sel memori (dinyalakan address decoder)."]},
+
+{lv:1,bab:14,sub:"14.2.2 SRAM",
+ q:"Apa fungsi SENSE AMPLIFIER pada memori?",
+ o:["Mendeteksi perubahan tegangan yang sangat kecil di bitline lalu mengubahnya menjadi nilai digital 0 atau 1","Memperbesar kapasitas memori","Mempercepat clock CPU","Menghitung alamat memori"],
+ h:"Sinyal dari satu sel sangat lemah, perlu ‘dikuatkan’.",
+ e:"Sel memori sangat kecil, jadi saat dibaca ia hanya mengubah tegangan bitline sedikit (di DRAM hanya beberapa puluh mV).\n\nSense amplifier membaca selisih kecil antara dua bitline (differential) dan memperkuatnya menjadi logika 0/1 yang jelas. Karena membaca selisih, cara ini juga tahan noise.",
+ w:"Sense amp tidak menambah kapasitas, tidak mengatur clock, dan tidak menghitung alamat.",
+ t:"Sense = merasakan, amplifier = penguat. ‘Perasa sinyal lemah’.",
+ g:["Sense amplifier","Penguat yang mendeteksi selisih tegangan kecil di bitline menjadi 0/1."]},
+
+{lv:1,bab:14,sub:"14.2.5 The Locality Principle",
+ q:"Apa yang dimaksud dengan LOCALITY OF REFERENCE?",
+ o:["Kecenderungan program mengakses lagi alamat yang sama atau berdekatan dalam waktu dekat", "Kumpulan lokasi memori berbeda yang aktif dipakai program dalam suatu interval waktu", "Aturan bahwa setiap alamat hanya punya satu tempat di cache berdasarkan bit index-nya", "Kemampuan MMU menempatkan halaman virtual di lokasi fisik mana pun di main memory"],
+ h:"Ini alasan utama kenapa cache bisa bekerja.",
+ e:"Prinsip locality: jika alamat X diakses pada waktu t, besar kemungkinan alamat di dekat X diakses lagi sebentar lagi.\n\nContoh di program nyata:\n• Instruksi biasanya sekuensial, dan loop mengulang instruksi yang sama.\n• Variabel lokal di stack frame dipakai berulang kali.\n• Array ditelusuri elemen demi elemen.\n\nKarena itu cache kecil sudah cukup untuk melayani sebagian besar akses.",
+ w:"Kumpulan lokasi yang aktif dipakai = working set. Satu tempat per alamat = direct-mapped. Penempatan halaman di mana saja = sifat fully-associative virtual memory.",
+ t:"Locality = ‘yang barusan dipakai, dan tetangganya, akan dipakai lagi’.",
+ g:["Locality of reference","Program cenderung mengakses alamat yang sama/berdekatan dalam waktu dekat."]},
+
+{lv:1,bab:14,sub:"14.2.5 The Locality Principle",
+ q:"Program menjalankan loop sehingga instruksi yang SAMA diambil berulang-ulang. Ini contoh…",
+ o:["Temporal locality (alamat yang sama diakses lagi dalam waktu dekat)","Spatial locality (alamat yang berdekatan diakses)","Conflict miss","Page fault"],
+ h:"Temporal berhubungan dengan waktu, spatial berhubungan dengan ruang/jarak.",
+ e:"Locality punya dua bentuk:\n• Temporal locality: alamat yang SAMA dipakai lagi tak lama kemudian. Contoh: instruksi di dalam loop, variabel counter.\n• Spatial locality: alamat yang BERDEKATAN dipakai. Contoh: menelusuri array, instruksi sekuensial.\n\nLoop yang mengulang instruksi yang sama adalah temporal locality.",
+ w:"Spatial locality untuk alamat tetangga, bukan alamat yang sama. Conflict miss dan page fault bukan jenis locality.",
+ t:"Temporal = sama lagi (waktu). Spatial = tetangga (ruang). Block size besar memanfaatkan spatial.",
+ g:["Temporal / spatial locality","Temporal: alamat sama dipakai lagi. Spatial: alamat berdekatan dipakai."]},
+
+{lv:1,bab:14,sub:"14.2.5 The Locality Principle",
+ q:"Apa yang dimaksud dengan WORKING SET?",
+ o:["Kumpulan lokasi memori berbeda yang aktif diakses program dalam suatu interval waktu","Jumlah register yang bisa dipakai programmer","Seluruh isi hard disk","Kumpulan instruksi yang belum pernah dijalankan"],
+ h:"Data yang sedang ‘dikerjakan’ program saat ini.",
+ e:"Working set = himpunan lokasi yang benar-benar dipakai program dalam selang waktu tertentu. Ukurannya cenderung stabil dan tidak terlalu besar.\n\nJika working set muat di cache, hampir semua akses hit dan AMAT ≈ hit time. Di virtual memory, jika working set muat di DRAM, page fault jarang terjadi.",
+ w:"Working set bukan jumlah register, bukan isi disk, dan bukan instruksi yang belum dijalankan.",
+ t:"Working set muat di cache → cepat. Tidak muat → banyak miss (capacity miss / thrashing).",
+ g:["Working set","Lokasi memori yang aktif dipakai program dalam suatu interval waktu."]},
+
+{lv:1,bab:14,sub:"14.2.6 Caches",
+ q:"Apa fungsi TAG pada sebuah cache line?",
+ o:["Menyimpan bit alamat bagian atas untuk dicocokkan dengan alamat yang diminta CPU", "Menandai bahwa isi line sudah diubah sehingga harus ditulis balik saat diganti", "Menandai bahwa line berisi data yang sah dan bukan sisa isi acak saat power-on", "Memilih line mana di cache yang dipakai, diambil dari bit alamat di atas offset"],
+ h:"Banyak alamat bisa masuk ke line yang sama. Bagaimana cache tahu milik siapa data yang sedang tersimpan?",
+ e:"Cache line = tag + data (+ valid bit). Karena cache jauh lebih kecil dari memori, banyak alamat berbagi line yang sama.\n\nTag menyimpan bit alamat yang tersisa (bagian atas) agar cache bisa memastikan: ‘data di line ini benar milik alamat yang diminta?’ Jika tag cocok dan valid = 1 → hit.",
+ w:"Penanda isi sudah diubah = dirty bit. Penanda data sah = valid bit. Bit alamat yang memilih line = index, bukan tag.",
+ t:"Alamat = TAG | INDEX | OFFSET. Tag = ‘nama pemilik’ data di line.",
+ g:["Tag","Bit alamat bagian atas yang disimpan di cache line untuk dicocokkan saat lookup."]},
+
+{lv:1,bab:14,sub:"14.2.7 Direct-mapped Caches",
+ q:"Apa fungsi VALID BIT pada cache?",
+ o:["Menunjukkan apakah line itu berisi data yang sah; bernilai 0 saat power-on atau setelah flush","Menunjukkan apakah data sudah diubah dan perlu ditulis balik","Menunjukkan apakah line boleh ditulis","Menunjukkan apakah alamat valid secara aritmetika"],
+ h:"Saat komputer baru dinyalakan, isi cache masih acak.",
+ e:"Saat power-on, isi SRAM cache acak. Tanpa valid bit, tag acak bisa ‘kebetulan cocok’ dan menghasilkan hit palsu.\n\nValid bit = 0 saat awal, jadi 1 setelah line diisi data dari memori. Hit hanya jika tag cocok DAN valid = 1.\n\nFlush: OS men-set valid = 0, misalnya setelah disk menulis langsung ke main memory sehingga isi cache basi.",
+ w:"Penanda data sudah diubah = dirty bit. Izin tulis dan validitas aritmetika bukan fungsi valid bit.",
+ t:"Valid = ‘isinya asli’. Dirty = ‘isinya sudah diubah’.",
+ g:["Valid bit","Bit yang menandakan cache line berisi data sah (0 saat power-on/flush)."]},
+
+{lv:1,bab:14,sub:"14.2.10 Write Strategies",
+ q:"Apa fungsi DIRTY BIT pada cache (write-back)?",
+ o:["Menandai line sudah diubah, jadi harus ditulis balik ke memori saat diganti", "Menandai bahwa line berisi data sah; bernilai 0 saat power-on atau setelah flush", "Menandai line yang paling lama tidak dipakai sebagai korban berikutnya", "Menandai bahwa line hanya boleh dibaca dan tidak boleh ditulis oleh program"],
+ h:"Dirty = ‘kotor’, sudah tidak sama dengan salinan di memori.",
+ e:"Pada write-back, write hanya mengubah cache. Akibatnya isi cache bisa berbeda dengan memori.\n• Dirty = 0 saat line diisi dari memori (masih sama).\n• Dirty = 1 setelah ada write ke line itu.\n• Saat line diganti: tulis balik ke memori HANYA jika dirty = 1.\n\nIni menghemat write ke memori untuk line yang hanya dibaca.",
+ w:"Data sah / 0 saat power-on = valid bit. Line paling lama tidak dipakai ditentukan replacement policy LRU. Read-only adalah bit proteksi, bukan dirty.",
+ t:"Dirty = 1 → evict harus write-back. Dirty = 0 → buang saja.",
+ g:["Dirty bit","Menandai line/page sudah diubah sehingga harus ditulis balik saat diganti."]},
+
+{lv:1,bab:14,sub:"14.2.10 Write Strategies",
+ q:"Strategi WRITE-THROUGH artinya…",
+ o:["Setiap write ke cache langsung juga ditulis ke main memory, sehingga memori selalu up-to-date","Write hanya ke cache; memori di-update saat line diganti","Write langsung ke disk tanpa lewat cache","Write diabaikan jika cache penuh"],
+ h:"Through = tembus sampai ke memori.",
+ e:"Write-through: setiap ST menulis ke cache DAN ke main memory.\n+ Memori selalu konsisten.\n− Lambat: CPU menunggu DRAM di setiap write.\n− Boros bandwidth jika variabel yang sama ditulis berkali-kali.\n\nVariannya, write-behind, membiarkan CPU lanjut jalan selama write ke memori berlangsung.",
+ w:"‘Write hanya ke cache, update saat diganti’ itu write-back. Write tidak langsung ke disk dan tidak diabaikan.",
+ t:"Through = tembus tiap kali. Back = nanti saja saat evict.",
+ g:["Write-through","Setiap write ke cache juga langsung ditulis ke main memory."]},
+
+{lv:1,bab:14,sub:"14.2.10 Write Strategies",
+ q:"Strategi WRITE-BACK artinya…",
+ o:["Write hanya mengubah cache; data ditulis ke main memory nanti saat line itu diganti (evict)", "Setiap write ke cache langsung juga ditulis ke main memory sehingga memori selalu up-to-date", "Write ke cache dan memori, tapi CPU lanjut jalan tanpa menunggu memori selesai", "Write langsung ke main memory tanpa menyimpan salinan apa pun di cache"],
+ h:"Ditulis ‘balik’ ke memori belakangan.",
+ e:"Write-back: ST hanya meng-update cache, CPU langsung lanjut. Memori baru ditulis ketika line tersebut di-evict.\n\nDengan dirty bit, hanya line yang benar-benar berubah yang ditulis balik. Akses memorinya paling sedikit, sehingga dipakai prosesor modern. Virtual memory juga memakai write-back ke disk.",
+ w:"Langsung ditulis ke memori setiap kali = write-through. CPU lanjut tanpa menunggu = write-behind. Write tanpa lewat cache bukan strategi yang dibahas.",
+ t:"Prosesor modern = write-back + dirty bit.",
+ g:["Write-back","Write hanya ke cache; ditulis ke memori saat line di-evict (pakai dirty bit)."]},
+
+{lv:1,bab:15,sub:"15.2.1 Improving Beta Performance",
+ q:"Apa yang dimaksud dengan PIPELINING?",
+ o:["Memecah eksekusi jadi beberapa stage agar beberapa instruksi diproses tumpang tindih", "Menjalankan setiap instruksi dalam satu clock cycle panjang yang cukup untuk instruksi paling lambat", "Meneruskan hasil ALU langsung ke stage RF tanpa menunggu ditulis ke register file", "Menebak arah branch berdasarkan riwayat sehingga fetch tidak perlu menunggu"],
+ h:"Bayangkan antrean cuci–kering–setrika di laundry.",
+ e:"Analogi laundry: tanpa pipeline, baju B baru dicuci setelah baju A selesai disetrika. Dengan pipeline, saat A dikeringkan, B sudah mulai dicuci.\n\nBeta dipecah menjadi 5 stage: IF → RF → ALU → MEM → WB. Setiap cycle ada sampai 5 instruksi yang sedang diproses di stage berbeda.\n\nHasil: clock period jauh lebih pendek dan throughput mendekati 1 instruksi per cycle.",
+ w:"Satu cycle panjang per instruksi = Beta single-cycle (tanpa pipeline). Meneruskan hasil ALU = bypass. Menebak arah branch = branch prediction.",
+ t:"Pipelining menaikkan THROUGHPUT, bukan mempercepat satu instruksi.",
+ g:["Pipelining","Memecah eksekusi jadi beberapa stage agar instruksi diproses tumpang tindih."]},
+
+{lv:1,bab:15,sub:"15.2.1 Improving Beta Performance",
+ q:"Apa yang dimaksud dengan CPI?",
+ o:["Cycles Per Instruction: rata-rata jumlah clock cycle yang dibutuhkan per instruksi", "Clock Period Interval: lamanya satu clock cycle, ditentukan oleh critical path", "Cycles Per Instruction: jumlah stage yang dilalui setiap instruksi di pipeline", "Instructions Per Cycle: rata-rata jumlah instruksi yang selesai di setiap cycle"],
+ h:"Muncul di rumus waktu eksekusi bersama t_CLK.",
+ e:"CPI = Cycles Per Instruction.\n\nWaktu eksekusi = #Instruksi × CPI × t_CLK.\n\nBeta single-cycle: CPI = 1, tapi t_CLK panjang. Pipeline: t_CLK jauh lebih pendek, CPI idealnya tetap 1 tetapi naik sedikit karena stall dan annul akibat hazard.",
+ w:"Lamanya satu cycle = t_CLK. Jumlah stage (5) itu latency dalam cycle, bukan CPI. Instruksi per cycle (IPC) adalah kebalikan CPI.",
+ t:"Waktu = Instruksi × CPI × t_CLK. Hazard menaikkan CPI.",
+ g:["CPI","Cycles Per Instruction, rata-rata clock cycle per instruksi."]},
+
+{lv:1,bab:15,sub:"15.2.1 Improving Beta Performance",
+ q:"Dalam konteks pipeline, THROUGHPUT berarti…",
+ o:["Banyaknya instruksi yang selesai per satuan waktu (idealnya 1 instruksi per cycle)","Waktu dari instruksi masuk sampai selesai","Panjang kabel antar stage","Jumlah stage dalam pipeline"],
+ h:"Bedakan dengan latency.",
+ e:"• Latency: waktu satu instruksi dari IF sampai WB. Di pipeline 5 stage = 5 cycle.\n• Throughput: berapa instruksi selesai per satuan waktu. Pipeline ideal = 1 instruksi/cycle.\n\nPipelining justru bisa sedikit menaikkan latency, tapi menaikkan throughput dengan besar.",
+ w:"Waktu masuk–selesai itu latency. Panjang kabel dan jumlah stage bukan throughput.",
+ t:"Laundry: latency = lama 1 baju selesai; throughput = berapa baju selesai per jam.",
+ g:["Throughput","Jumlah instruksi yang selesai per satuan waktu."]},
+
+{lv:1,bab:15,sub:"15.2.2 Basic 5-Stage Pipeline",
+ q:"Apa urutan 5 stage pipeline Beta yang benar?",
+ o:["IF → RF → ALU → MEM → WB","RF → IF → ALU → WB → MEM","IF → ALU → RF → MEM → WB","MEM → IF → RF → ALU → WB"],
+ h:"Instruksi harus diambil dulu, baru operandnya dibaca.",
+ e:"1. IF (Instruction Fetch): ambil instruksi di alamat PC, hitung PC+4.\n2. RF (Register File): baca operand Ra/Rb.\n3. ALU: hitung operasi (untuk LD/ST: hitung alamat).\n4. MEM: akses memori data untuk LD/ST.\n5. WB (Write Back): tulis hasil ke register Rc.\n\nLogikanya: ambil → baca operand → hitung → akses memori → simpan hasil.",
+ w:"Urutan lain tidak masuk akal: tidak mungkin membaca register sebelum tahu instruksinya, atau menulis hasil sebelum menghitung.",
+ t:"‘Ini Rumah Ani, Mari Wisata’: IF RF ALU MEM WB.",
+ g:["5 stage Beta","IF (fetch) → RF (baca register) → ALU → MEM (akses data) → WB (tulis hasil)."]},
+
+{lv:1,bab:15,sub:"15.2.2 Basic 5-Stage Pipeline",
+ q:"Apa tugas stage WB (Write Back)?",
+ o:["Menulis hasil instruksi ke register tujuan Rc di akhir cycle","Menulis data ke main memory","Mengambil instruksi berikutnya","Membaca operand dari register file"],
+ h:"Write Back ke register, bukan ke memori.",
+ e:"WB adalah stage terakhir. Hasil dari ALU (atau data dari memori untuk LD) ditulis ke register Rc di akhir cycle.\n\nPenting untuk hazard: register baru berubah di WB. Instruksi lain yang ingin membaca nilai itu sebelumnya akan mendapat nilai lama, kecuali ada bypass.",
+ w:"Menulis ke memori dilakukan ST di stage MEM. Fetch = IF. Membaca operand = RF.",
+ t:"Register DIBACA di RF, DITULIS di WB.",
+ g:["WB (Write Back)","Stage terakhir: menulis hasil ke register Rc."]},
+
+{lv:1,bab:15,sub:"15.2.3 Data Hazards",
+ q:"Apa yang dimaksud dengan HAZARD pada pipeline?",
+ o:["Instruksi tak bisa lanjut dengan benar karena menunggu hasil instruksi lain atau arah branch", "Situasi saat instruksi memakai opcode yang tidak diimplementasikan hardware sehingga memicu exception", "Situasi saat data yang diminta tidak ada di cache sehingga harus diambil dari main memory", "Situasi saat halaman yang diakses tidak resident sehingga OS harus memuatnya dari disk"],
+ h:"Masalah yang muncul KARENA instruksi saling tumpang tindih.",
+ e:"Dua jenis hazard:\n• Data hazard: instruksi butuh hasil instruksi sebelumnya yang belum ditulis. Contoh: ADDC menulis R2, SUBC berikutnya langsung membaca R2.\n• Control hazard: CPU belum tahu instruksi berikutnya karena branch/jump belum diputuskan.\n\nTiga cara mengatasinya: stall, bypass, speculation.",
+ w:"Opcode tak diimplementasikan = illegal instruction (exception). Data tidak di cache = cache miss. Halaman tidak resident = page fault.",
+ t:"2 jenis hazard (data, control), 3 senjata (stall, bypass, speculation).",
+ g:["Hazard","Kondisi saat instruksi di pipeline tak bisa lanjut benar karena ketergantungan data/kontrol."]},
+
+{lv:1,bab:15,sub:"15.2.3 Data Hazards",
+ q:"Apa yang dimaksud dengan STALL (dan bubble/NOP) di pipeline?",
+ o:["Menahan instruksi di stage-nya selama beberapa cycle; stage sesudahnya diisi NOP (bubble) yang tidak berefek","Membuang semua instruksi dan memulai ulang program","Menjalankan dua instruksi sekaligus di satu stage","Menaikkan kecepatan clock sementara"],
+ h:"Stall = ‘tunggu dulu’.",
+ e:"Jika SUBC butuh R2 yang belum ditulis ADDC, SUBC ditahan di stage RF. Selama ditahan:\n• IF dan RF tidak memuat instruksi baru.\n• Stage ALU diisi NOP (instruksi tanpa efek, mis. OP dengan tujuan R31). NOP ini disebut bubble.\n\nStall itu murah secara hardware, tapi setiap bubble menaikkan CPI.",
+ w:"Stall tidak me-restart program, tidak menjalankan 2 instruksi di 1 stage, dan tidak mengubah clock.",
+ t:"Bubble = NOP = cycle yang terbuang.",
+ g:["Stall / bubble (NOP)","Menahan instruksi; stage berikutnya diisi NOP tanpa efek."]},
+
+{lv:1,bab:15,sub:"15.2.3 Data Hazards",
+ q:"Apa yang dimaksud dengan BYPASS (forwarding)?",
+ o:["Meneruskan hasil dari ALU/MEM/WB langsung ke stage RF tanpa menunggu WB", "Menahan instruksi di stage RF dan menyisipkan NOP sampai register sumbernya selesai ditulis", "Mengganti instruksi yang salah jalur dengan NOP setelah branch ternyata diambil", "Menyusun ulang urutan instruksi independen agar tidak ada pemakai langsung setelah LD"],
+ h:"Nilainya sebenarnya sudah ada di pipeline, hanya belum ditulis.",
+ e:"ADDC menghitung R2 di stage ALU pada cycle 3, tetapi baru menulisnya di WB (cycle 5). Kenapa harus menunggu?\n\nBypass menambahkan MUX di port baca register file dengan jalur dari ALU, MEM, dan WB. Jika register yang diminta sedang dihitung di stage lain, nilainya diambil dari sana.\n\nJika beberapa stage cocok, pilih yang paling baru: ALU → MEM → WB → register file.",
+ w:"Menahan dan menyisipkan NOP = stall. Mengganti instruksi salah jalur = annul. Menyusun ulang instruksi = optimasi compiler, bukan hardware bypass.",
+ t:"Bypass = ‘jalan pintas’ data. Prioritas: ALU > MEM > WB.",
+ g:["Bypass / forwarding","Meneruskan hasil dari ALU/MEM/WB langsung ke RF tanpa menunggu WB."]},
+
+{lv:1,bab:15,sub:"15.2.4 Control Hazards",
+ q:"Apa yang dimaksud dengan ANNUL di pipeline?",
+ o:["Mengganti instruksi yang sudah terlanjur masuk pipeline dengan NOP karena ternyata tidak boleh dieksekusi","Menambah instruksi baru ke pipeline","Menghapus program dari memori","Mematikan interrupt"],
+ h:"Annul = membatalkan.",
+ e:"Saat branch diambil atau JMP, instruksi di PC+4 sudah terlanjur di-fetch. Instruksi itu salah jalur, jadi harus dibatalkan.\n\nAnnul = ganti instruksi tersebut dengan NOP. Ini aman karena efek samping (tulis register/memori) baru terjadi di stage akhir.\nFlush = annul semua instruksi di stage-stage sebelumnya sekaligus (dipakai saat exception).",
+ w:"Annul tidak menambah instruksi, tidak menghapus program, dan tidak mematikan interrupt.",
+ t:"Annul satu instruksi; flush semua stage sebelumnya.",
+ g:["Annul / flush","Annul: ganti instruksi dengan NOP. Flush: annul semua stage sebelumnya."]},
+
+{lv:1,bab:15,sub:"15.2.4 Control Hazards",
+ q:"Apa yang dimaksud dengan BRANCH PREDICTION?",
+ o:["Menebak arah branch (diambil atau tidak) berdasarkan perilaku sebelumnya agar fetch bisa lanjut tanpa menunggu","Menghitung alamat branch di stage WB","Menghapus semua branch dari program","Menjalankan kedua arah branch di dua CPU"],
+ h:"CPU tidak mau menunggu, jadi ia menebak.",
+ e:"Arah branch baru diketahui di stage RF, padahal IF harus segera mengambil instruksi berikutnya. Daripada stall, CPU menebak.\n\n• Speculation sederhana: selalu tebak PC+4.\n• Branch prediction: tebak per branch berdasarkan riwayat. Misalnya branch mundur di akhir loop biasanya diambil.\n\nJika tebakan salah, instruksi yang salah di-annul. Intel Nehalem menebak benar 95–99%.",
+ w:"Alamat branch tidak dihitung di WB. Branch tidak dihapus. Beta tidak menjalankan dua arah di dua CPU.",
+ t:"Tebak dulu, kalau salah annul.",
+ g:["Branch prediction","Menebak arah branch dari riwayat agar fetch tak perlu menunggu."]},
+
+{lv:1,bab:16,sub:"16.2.1 Even More Memory Hierarchy",
+ q:"Apa yang dimaksud dengan VIRTUAL MEMORY?",
+ o:["Sistem yang memakai DRAM sebagai cache untuk disk, dengan alamat virtual yang diterjemahkan ke fisik", "Cache SRAM tambahan di antara L1 dan DRAM yang dikelola hardware untuk mengurangi miss penalty", "Bagian disk yang dipakai untuk menyimpan salinan register saat terjadi context switch", "Teknik membagi waktu CPU agar banyak program tampak berjalan bersamaan"],
+ h:"DRAM menjadi ‘cache’ untuk level di bawahnya.",
+ e:"Virtual memory = DRAM dipakai sebagai cache otomatis untuk disk.\n• Program memakai virtual address (VA).\n• MMU menerjemahkan VA → physical address (PA) memakai page map.\n• Jika halamannya belum ada di DRAM → page fault, OS memuatnya dari disk.\n\nBonus: setiap program punya ruang alamat sendiri (proteksi), dan hanya working set yang perlu dimuat.",
+ w:"Cache SRAM tambahan itu L2/L3. Register disimpan di PCB (di memori OS), bukan definisi virtual memory. Membagi waktu CPU = timesharing.",
+ t:"Cache : DRAM = DRAM : Disk. Virtual memory = level cache paling bawah.",
+ g:["Virtual memory","DRAM sebagai cache untuk disk; program memakai VA yang diterjemahkan ke PA."]},
+
+{lv:1,bab:16,sub:"16.2.2 Basics of Virtual Memory",
+ q:"Apa perbedaan VIRTUAL ADDRESS dan PHYSICAL ADDRESS?",
+ o:["Virtual address dihasilkan CPU/program; physical address adalah alamat sebenarnya di DRAM setelah diterjemahkan MMU","Virtual address untuk data, physical address untuk instruksi","Keduanya selalu bernilai sama","Physical address dihasilkan program, virtual address dipakai DRAM"],
+ h:"Program tidak tahu letak asli datanya di RAM.",
+ e:"• Virtual address (VA): alamat yang dilihat dan dipakai program. Setiap program bisa punya VA 0 sendiri.\n• Physical address (PA): alamat sungguhan di chip DRAM.\n\nMMU menerjemahkan: VA = VPN ‖ offset → PA = PPN ‖ offset. Offset tidak berubah, hanya nomor page yang diganti.",
+ w:"Pembagian data/instruksi itu salah. Nilainya umumnya berbeda. Pilihan terakhir terbalik.",
+ t:"Program bicara virtual, DRAM bicara fisik, MMU penerjemahnya.",
+ g:["VA / PA","VA: alamat yang dipakai program. PA: alamat sebenarnya di DRAM."]},
+
+{lv:1,bab:16,sub:"16.2.2 Basics of Virtual Memory",
+ q:"Apa fungsi MMU (Memory Management Unit)?",
+ o:["Hardware yang menerjemahkan virtual address menjadi physical address memakai page map", "Software OS yang memilih halaman korban dan membaca halaman baru dari disk saat page fault", "Bagian OS yang memilih process berikutnya dan memuat state-nya dari PCB", "Hardware yang membandingkan tag alamat dengan tag di setiap cache line"],
+ h:"Ini ‘penerjemah alamat’.",
+ e:"MMU berada di antara CPU dan memori. Di SETIAP akses memori, MMU:\n1. Mengambil VPN dari VA.\n2. Mencari entri page map (lebih dulu di TLB).\n3. Jika R = 1: PA = PPN ‖ offset.\n4. Jika R = 0: memicu page fault exception ke OS.\n\nKarena dipanggil di setiap akses, MMU harus cepat, jadi dibuat dalam hardware.",
+ w:"Memilih korban dan membaca dari disk = page fault handler (software). Memilih process berikutnya = scheduler. Membandingkan tag = comparator cache.",
+ t:"MMU = hardware, page fault handler = software.",
+ g:["MMU","Hardware yang menerjemahkan VA → PA memakai page map, memicu page fault jika perlu."]},
+
+{lv:1,bab:16,sub:"16.2.2 Basics of Virtual Memory",
+ q:"Apa yang dimaksud dengan PAGE dan PAGE MAP (page table)?",
+ o:["Page = blok memori berukuran tetap (mis. 4 KB); page map = tabel yang memetakan setiap virtual page ke physical page beserta bit R dan D","Page = satu halaman dokumen; page map = daftar isi dokumen","Page = satu byte; page map = daftar semua byte","Page = cache line; page map = tag cache"],
+ h:"Ruang alamat dipotong-potong menjadi blok yang sama besar.",
+ e:"• Page: ruang alamat virtual dan fisik dibagi menjadi blok 2^p byte (umumnya 4–16 KB).\n• Page map (= page table): satu entri per virtual page, berisi:\n  – R (resident): halaman ada di DRAM atau tidak.\n  – D (dirty): halaman sudah diubah atau belum.\n  – PPN: nomor physical page.\n\nMMU memakai VPN sebagai index ke page map.",
+ w:"Ini bukan istilah dokumen. Page jauh lebih besar dari byte dan cache line.",
+ t:"Page map = page table. Entri = R + D + PPN.",
+ g:["Page / page map","Page: blok tetap 2^p byte. Page map: tabel VPN → (R, D, PPN)."]},
+
+{lv:1,bab:16,sub:"16.2.3 Page Faults",
+ q:"Apa yang dimaksud dengan PAGE FAULT?",
+ o:["Exception saat virtual page yang diakses tidak resident, sehingga OS memuatnya dari disk", "Kejadian saat data tidak ditemukan di cache sehingga hardware mengambil blok dari DRAM", "Kejadian saat terjemahan VPN tidak ada di TLB sehingga MMU membaca page map di memori", "Exception saat CPU menjalankan opcode yang tidak diimplementasikan hardware"],
+ h:"Lihat bit R di page map.",
+ e:"Page fault terjadi ketika entri page map untuk VPN tersebut punya R = 0 (halamannya ada di disk, bukan di DRAM).\n\nMMU memicu exception, lalu handler OS:\n1. Memilih halaman korban (mis. LRU).\n2. Jika korban dirty, menulisnya ke disk.\n3. Membaca halaman yang diminta dari disk.\n4. Meng-update page map (R = 1, PPN), lalu mengulang instruksi.",
+ w:"Data tidak di cache = cache miss (ditangani hardware). Tidak ada di TLB = TLB miss; jika halamannya resident, belum tentu page fault. Opcode tak dikenal = illegal instruction.",
+ t:"Page fault = ‘cache miss’-nya virtual memory, tapi ditangani software.",
+ g:["Page fault","Exception saat VPN tidak resident (R = 0); OS memuat halaman dari disk."]},
+
+{lv:1,bab:16,sub:"16.2.4 Building the MMU",
+ q:"Apa itu TLB (Translation Look-aside Buffer)?",
+ o:["Cache kecil dan cepat di MMU yang menyimpan terjemahan VPN → PPN yang baru dipakai", "Tabel lengkap di main memory yang berisi satu entri untuk setiap virtual page", "Cache SRAM yang menyimpan salinan blok data dan instruksi yang baru diakses", "Tabel di OS yang berisi state lengkap setiap process yang sedang menunggu giliran"],
+ h:"Page map ada di main memory. Bagaimana agar tidak perlu ke memori dua kali?",
+ e:"Page map terlalu besar untuk SRAM, jadi disimpan di main memory. Akibatnya setiap akses virtual butuh 2 akses fisik (baca entri page map, lalu data).\n\nTLB adalah cache khusus untuk terjemahan VPN → PPN, biasanya fully-associative. Berkat locality, hit ratio TLB > 99%, sehingga hampir semua akses kembali menjadi 1 akses fisik.",
+ w:"Tabel lengkap satu entri per virtual page = page map (page table). Cache untuk data/instruksi = cache biasa. Tabel state process = ProcTbl (PCB).",
+ t:"TLB = cache untuk page map.",
+ g:["TLB","Cache kecil VPN → PPN di MMU (hit ratio > 99%)."]},
+
+{lv:1,bab:16,sub:"16.2.3 Page Faults",
+ q:"Apa yang dimaksud dengan THRASHING?",
+ o:["Kondisi ketika page fault terjadi terus-menerus karena working set tidak muat di memori, sehingga sistem menjadi sangat lambat","Kondisi ketika CPU terlalu panas","Penghapusan file sampah secara otomatis","Proses defragmentasi disk"],
+ h:"Bayangkan sistem sibuk bolak-balik ke disk tanpa sempat bekerja.",
+ e:"Normalnya page fault banyak di awal program (saat working set dimuat), lalu jarang.\n\nJika working set lebih besar dari main memory, halaman yang baru diusir segera dibutuhkan lagi, lalu fault lagi, begitu terus. CPU hampir selalu menunggu disk yang ~100.000× lebih lambat dari DRAM. Inilah thrashing.",
+ w:"Thrashing bukan masalah suhu, bukan pembersihan file, dan bukan defragmentasi.",
+ t:"Thrashing = page fault non-stop.",
+ g:["Thrashing","Page fault terus-menerus karena working set tidak muat di memori."]},
+
+{lv:1,bab:17,sub:"17.2.2 Processes",
+ q:"Apa yang dimaksud dengan PROCESS?",
+ o:["Program yang sedang berjalan beserta state-nya (register, PC, address space, MMU, I/O)", "File program (kode yang sudah dikompilasi) yang tersimpan di disk dan belum dijalankan", "Struktur data OS yang menyimpan salinan register process saat tidak berjalan", "Page map yang menentukan arti semua virtual address untuk satu program"],
+ h:"Bedakan ‘program’ (file) dengan ‘process’ (yang sedang hidup).",
+ e:"Program = kumpulan instruksi (pasif, misalnya file .exe).\nProcess = program yang SEDANG BERJALAN beserta semua resource-nya:\n• Register CPU dan PC.\n• Address space virtual (code, data, stack, heap).\n• State MMU (context, page map).\n• State I/O (file terbuka, koneksi jaringan).\n\nOS memberi setiap process ‘mesin virtual’ sendiri.",
+ w:"File di disk itu program, belum process. Struktur data penyimpan state = PCB (milik process, bukan process-nya). Page map satu program = context.",
+ t:"Process = program + state saat berjalan.",
+ g:["Process","Program yang sedang berjalan + state-nya (register, PC, address space, MMU, I/O)."]},
+
+{lv:1,bab:17,sub:"17.2.2 Processes",
+ q:"Apa perbedaan KERNEL MODE dan USER MODE?",
+ o:["Kernel mode: OS dengan hak penuh atas MMU, I/O, dan memori; user mode: program biasa, akses terbatas", "User mode punya hak penuh atas MMU dan I/O; kernel mode hanya bisa mengakses address space-nya sendiri", "Kernel mode dipakai saat cache hit, user mode dipakai saat cache miss", "Kernel mode selalu bisa diinterupsi timer, sedangkan user mode tidak bisa diinterupsi"],
+ h:"Siapa yang boleh mengubah page map dan mengakses perangkat?",
+ e:"• Kernel (supervisor) mode: OS berjalan dengan hak istimewa. Boleh mengakses MMU, perangkat I/O, dan seluruh memori fisik.\n• User mode: program biasa, hanya bisa mengakses address space-nya sendiri.\n\nDi Beta, mode ditentukan bit 31 PC (supervisor bit): 1 = kernel, 0 = user. Di kernel mode interrupt dimatikan.",
+ w:"Pilihan kedua terbalik. Mode tidak berhubungan dengan cache hit/miss. Pilihan terakhir juga terbalik: kernel mode justru TIDAK bisa diinterupsi.",
+ t:"Beta: PC[31] = 1 → kernel. PC[31] = 0 → user.",
+ g:["Kernel / user mode","Kernel: hak penuh (OS). User: akses terbatas (program biasa). Beta: PC[31]."]},
+
+{lv:1,bab:17,sub:"17.2.3 Timesharing",
+ q:"Apa yang dimaksud dengan INTERRUPT?",
+ o:["Sinyal dari perangkat luar (timer, keyboard) yang menyela program untuk menjalankan handler OS", "Kejadian yang dipicu instruksi itu sendiri, misalnya opcode ilegal atau pembagian dengan nol", "Instruksi yang dipanggil program user untuk meminta layanan OS seperti membaca keyboard", "Instruksi branch yang mengubah PC ke alamat lain jika syarat registernya terpenuhi"],
+ h:"Datang dari LUAR CPU, kapan saja (asinkron).",
+ e:"Interrupt adalah ‘panggilan mendadak’ dari luar CPU.\n\nDi Beta:\n1. Device menyalakan IRQ.\n2. Hardware menyimpan PC+4 ke XP (R30).\n3. PC lompat ke handler di kernel (timer → 0x80000008).\n4. Handler menyimpan register, melayani event, me-restore register.\n5. Kembali dengan XP − 4 lalu JMP(XP).\n\nProgram yang diinterupsi tidak sadar pernah disela.",
+ w:"Dipicu instruksi sendiri = exception. Program meminta layanan OS = supervisor call (SVC). Branch adalah instruksi biasa yang ditulis programmer, bukan interrupt.",
+ t:"Interrupt = dari luar (asinkron). Exception = dari instruksi sendiri (sinkron).",
+ g:["Interrupt","Sinyal asinkron dari device luar; CPU simpan PC+4 di XP dan lompat ke handler."]},
+
+{lv:1,bab:17,sub:"17.2.4 Illegal Instructions",
+ q:"Apa yang dimaksud dengan EXCEPTION, dan bedanya dengan interrupt?",
+ o:["Exception dipicu instruksi itu sendiri (opcode ilegal, bagi nol); interrupt berasal dari perangkat luar", "Kejadian dari perangkat luar seperti timer atau keyboard; interrupt dipicu oleh instruksi itu sendiri", "Kejadian yang hanya terjadi saat reset; interrupt terjadi saat program berjalan normal", "Exception ditangani hardware sepenuhnya; interrupt ditangani software OS"],
+ h:"Siapa penyebabnya: instruksi yang sedang jalan, atau perangkat luar?",
+ e:"Keduanya ditangani dengan cara mirip (simpan PC+4 ke XP, lompat ke handler kernel). Bedanya sumber:\n• Exception: SINKRON, disebabkan instruksi yang sedang dieksekusi. Contoh: illegal opcode (→ 0x80000004), page fault, alamat ilegal, pembagian dengan 0.\n• Interrupt: ASINKRON, dari luar CPU. Contoh: timer, keyboard.",
+ w:"Pilihan kedua terbalik. Exception bisa terjadi kapan saja saat instruksi bermasalah, bukan hanya saat reset. Keduanya sama-sama: hardware simpan PC+4 dan lompat, lalu software OS yang menangani.",
+ t:"Exception = ‘salah sendiri’. Interrupt = ‘dipanggil orang lain’.",
+ g:["Exception","Kejadian sinkron dari instruksi sendiri (illop, page fault, bagi 0)."]},
+
+{lv:1,bab:17,sub:"17.2.5 Supervisor Calls",
+ q:"Apa yang dimaksud dengan SUPERVISOR CALL (SVC)?",
+ o:["Cara terkontrol bagi program user mode untuk meminta layanan OS lewat titik masuk resmi kernel", "Sinyal periodik dari timer yang memaksa OS mengganti process yang sedang berjalan", "Exception yang terjadi saat program mengakses halaman yang tidak resident di memori", "Instruksi khusus yang langsung mengakses perangkat I/O dari user mode tanpa lewat OS"],
+ h:"Program biasa tidak boleh menyentuh perangkat langsung. Jadi bagaimana caranya membaca keyboard?",
+ e:"Program user tidak boleh langsung mengakses kode/data OS atau perangkat I/O, karena alasan keamanan dan context MMU-nya berbeda. Maka ia ‘memanggil’ OS lewat SVC, semacam procedure call ke kernel lewat API resmi (mis. POSIX).\n\nDi Beta: SVC = illegal instruction dengan opcode 1. Bit rendahnya menunjukkan layanan apa (ReadCh, WrCh, Yield, Halt, GetTOD, …).",
+ w:"Sinyal periodik timer = timer interrupt. Halaman tidak resident = page fault. Akses I/O langsung dari user mode justru dilarang, karena itulah SVC dibutuhkan.",
+ t:"SVC = ‘syscall’. Di Beta: illop opcode 1.",
+ g:["Supervisor call (SVC)","Permintaan layanan OS dari user mode; di Beta = illop opcode 1."]},
+
+{lv:1,bab:16,sub:"16.2.5 Contexts",
+ q:"Apa yang dimaksud dengan CONTEXT SWITCH?",
+ o:["Menyimpan state process lama lalu memuat state dan page map process baru", "Perpindahan CPU dari user mode ke kernel mode setiap kali terjadi cache miss", "Penggantian satu halaman di main memory dengan halaman lain dari disk saat page fault", "Pergantian blok di cache dengan blok baru menggunakan replacement policy LRU"],
+ h:"Context = page map yang menentukan arti semua virtual address satu program.",
+ e:"Context = page map milik satu program. VA 0 milik program A dan VA 0 milik program B ada di lokasi fisik berbeda karena context-nya berbeda.\n\nContext switch = ganti program yang berjalan:\n• Simpan register dan state process lama.\n• Muat register dan page map (context) process baru.\n\nInilah dasar timesharing.",
+ w:"Cache miss tidak memicu pindah mode. Mengganti halaman = langkah page fault handler. Mengganti blok cache = replacement policy.",
+ t:"Context switch = ganti page map + ganti register.",
+ g:["Context / context switch","Context: page map satu program. Context switch: ganti process dan page map-nya."]},
+
+{lv:1,bab:17,sub:"17.2.3 Timesharing",
+ q:"Apa yang dimaksud dengan PCB (Process Control Block)?",
+ o:["Struktur data di OS (satu per process) yang menyimpan state lengkap process selama process itu tidak sedang berjalan","Bagian CPU untuk mengontrol pipeline","Blok cache khusus untuk process","Papan sirkuit di dalam komputer (PCB board)"],
+ h:"Di TinyOS, tabelnya bernama ProcTbl.",
+ e:"ProcTbl[N] di TinyOS adalah array PCB, satu per process. Isinya:\n• Salinan semua register (MState).\n• State MMU (page map/context).\n• Info lain, mis. console yang terhubung.\n\nPCB = ‘tempat istirahat’ process yang sedang menunggu giliran. Bedakan dengan UserMState yang hanya simpanan sementara saat handler berjalan.",
+ w:"Bukan bagian pipeline, bukan cache, dan bukan printed circuit board.",
+ t:"PCB = simpanan jangka panjang. UserMState = simpanan sementara.",
+ g:["PCB","Process Control Block: simpanan state lengkap satu process di OS (ProcTbl)."]},
+
+{lv:1,bab:17,sub:"17.2.3 Timesharing",
+ q:"Apa fungsi SCHEDULER di OS?",
+ o:["Memilih process berikutnya yang akan dijalankan (di TinyOS secara round-robin) sambil menyimpan state process lama dan memuat state process baru","Mengatur jadwal backup data","Mengatur kecepatan clock CPU","Menghapus process yang error"],
+ h:"Siapa yang menentukan ‘sekarang giliran siapa’?",
+ e:"Scheduler TinyOS:\n1. ProcTbl[CUR].State = UserMState (simpan process sekarang).\n2. CUR = (CUR + 1) mod N (round-robin).\n3. UserMState = ProcTbl[CUR].State, lalu set MMU ke context process baru.\n\nSaat handler kembali, register dimuat dari UserMState yang baru, sehingga process yang berbeda yang lanjut berjalan.",
+ w:"Scheduler tidak mengatur backup, clock, atau menghapus process.",
+ t:"Scheduler = pengatur giliran. Round-robin = gantian berurutan.",
+ g:["Scheduler","Memilih process berikutnya (round-robin): CUR = (CUR + 1) mod N."]},
+
+{lv:1,bab:17,sub:"17.2.3 Timesharing",
+ q:"Register XP (R30) di Beta berfungsi untuk…",
+ o:["Menyimpan alamat kembali (PC+4) saat terjadi interrupt atau exception","Menyimpan hasil perkalian","Menyimpan nomor process aktif","Selalu bernilai nol"],
+ h:"XP = eXception Pointer.",
+ e:"Saat interrupt/exception, hardware Beta otomatis menulis PC+4 ke XP (R30), lalu lompat ke handler.\n\nHandler memakai XP untuk kembali:\n• Interrupt / illop: XP − 4 lalu JMP(XP), karena instruksi yang disela belum dieksekusi dan harus diulang.\n• SVC: langsung JMP(XP), lanjut ke instruksi SETELAH SVC.",
+ w:"Tidak ada register khusus perkalian atau nomor process. Yang selalu nol adalah R31.",
+ t:"XP = R30 = alamat pulang. R31 = selalu 0.",
+ g:["XP (R30)","Exception pointer: menyimpan PC+4 saat interrupt/exception."]},
+
+{lv:1,bab:17,sub:"17.2.3 Timesharing",
+ q:"Apa yang dimaksud dengan TIMESHARING?",
+ o:["Membagi waktu CPU untuk banyak process secara bergantian dengan cepat sehingga semuanya tampak berjalan bersamaan","Membagi memori menjadi page","Menyimpan waktu di register TOD","Membagi disk menjadi partisi"],
+ h:"Time-multiplexing CPU.",
+ e:"Timesharing = CPU digilir untuk banyak process.\n1. Timer menyela process yang sedang jalan secara periodik.\n2. OS menyimpan state process itu, memuat state process berikutnya.\n3. Begitu seterusnya (round-robin).\n\nKarena pergantiannya sangat cepat, pengguna melihat semua program seolah berjalan bersamaan.",
+ w:"Membagi memori = paging. TOD hanya jam. Partisi disk tidak ada hubungannya.",
+ t:"Timesharing butuh: timer interrupt + scheduler + context switch.",
+ g:["Timesharing","Time-multiplexing CPU: process digilir cepat lewat timer interrupt."]},
 ];
+const KEEP = [0,1,4,7,8,11,12,16,19,21,23,24,25,27,29,31,34,36,38,39,41,42,43,44,45,46];
+const LV23 = [
+// ===== LEVEL 2 · Konsep & perbandingan =====
+{lv:2,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Urutan teknologi memori dari yang PALING CEPAT ke yang PALING LAMBAT adalah…",
+ o:["Register → SRAM → DRAM → Flash → Hard disk","SRAM → Register → Flash → DRAM → Hard disk","Register → DRAM → SRAM → Hard disk → Flash","Hard disk → Flash → DRAM → SRAM → Register"],
+ h:"Yang paling dekat dengan CPU paling cepat, yang paling besar paling lambat.",
+ e:"Latency kira-kira:\n• Register: ~20 ps (≤ ribuan bit)\n• SRAM: 1–10 ns (KB–MB) → cache\n• DRAM: ~puluhan ns (GB) → main memory\n• Flash: ~µs (ratusan GB)\n• Hard disk: ~10 ms (TB)\n\nPolanya: makin besar kapasitas → makin lambat tapi makin murah per bit. Karena itu dibuat hierarki: data yang sering dipakai disimpan di level atas.",
+ w:"SRAM tidak lebih cepat dari register. DRAM jauh lebih cepat dari flash. Pilihan terakhir urutannya terbalik.",
+ t:"R-S-D-F-H: ‘Rajin Sekolah Dapat Fisika Hebat’."},
 
-QUESTIONS.push(
-// ===================== BAB 14: pengertian =====================
-{bab:14, sub:"14.2.1 Memory Technologies", q:"Apa yang dimaksud dengan memori VOLATILE?",
- opts:["Memori yang isinya hilang ketika daya (listrik) dimatikan","Memori yang isinya tetap tersimpan walau listrik mati","Memori yang hanya bisa dibaca","Memori yang ukurannya bisa berubah-ubah"], a:0,
- exp:"Volatile = isinya HILANG saat power dimatikan. Contohnya register, SRAM, dan DRAM: semuanya menyimpan bit memakai rangkaian yang butuh listrik.\n\nKebalikannya NON-VOLATILE: isinya tetap tersimpan walau listrik mati. Contohnya flash memory (SSD, flashdisk) dan hard disk.\n\nIntinya: volatile untuk kerja cepat sehari-hari (cache, main memory), non-volatile untuk penyimpanan jangka panjang (secondary storage)."},
-{bab:14, sub:"14.2.1 Memory Technologies", q:"Manakah yang termasuk memori NON-VOLATILE?",
- opts:["SRAM dan DRAM","Register dan cache","Flash memory dan hard disk","Register file dan SRAM"], a:2,
- exp:"Non-volatile berarti data tetap ada walau listrik mati.\n• Flash: menyimpan muatan di floating gate yang terisolasi, bisa bertahan bertahun-tahun.\n• Hard disk: menyimpan bit sebagai arah magnetisasi di piringan.\n\nRegister, SRAM (dipakai untuk cache), dan DRAM (main memory) semuanya volatile."},
-{bab:14, sub:"14.2.1 Memory Technologies", q:"Apa yang dimaksud dengan MEMORY BOTTLENECK?",
- opts:["Memori terlalu besar sehingga boros listrik","Kinerja komputer dibatasi oleh kecepatan/bandwidth hubungan antara CPU dan main memory","CPU tidak bisa menulis ke memori","Kapasitas register terlalu kecil untuk menyimpan instruksi"], a:1,
- exp:"Setiap instruksi harus di-fetch dari memori, dan hampir semua data di-load/store ke memori. Memori (DRAM) jauh lebih lambat dari CPU, jadi CPU sering \"menunggu\" memori.\n\nAkibatnya kinerja komputer lebih banyak dibatasi oleh bandwidth (byte/detik) CPU ↔ memori daripada kecepatan CPU itu sendiri. Itulah memory bottleneck, dan cache dibuat untuk mengatasinya."},
-{bab:14, sub:"14.2.1 Memory Technologies", q:"Apa trade-off (kompromi) mendasar pada teknologi memori yang ada sekarang?",
- opts:["Makin besar kapasitas, makin cepat aksesnya","Makin besar kapasitas, makin lambat aksesnya (dan makin murah per bit)","Kapasitas dan kecepatan tidak berhubungan","Memori cepat selalu non-volatile"], a:1,
- exp:"Makin banyak bit, makin luas rangkaiannya, makin panjang kabel/bitline-nya, sehingga kapasitansinya besar dan sinyal makin lambat.\n\nUrutannya: register (paling cepat, paling kecil) → SRAM → DRAM → flash → hard disk (paling lambat, paling besar, paling murah per bit).\n\nKarena tidak ada satu teknologi yang besar, cepat, dan murah sekaligus, kita membangun HIERARKI MEMORI."},
-{bab:14, sub:"14.2.2 SRAM", q:"Apa fungsi WORDLINE dan BITLINE pada array SRAM?",
- opts:["Wordline membawa data, bitline memilih baris","Wordline memilih satu baris (lokasi) yang akan diakses; bitline membawa data dari/ke sel di baris itu","Keduanya hanya untuk sumber daya listrik","Wordline untuk refresh, bitline untuk clock"], a:1,
- exp:"Array SRAM tersusun atas baris (1 baris = 1 lokasi/word) dan kolom (1 kolom = 1 bit).\n• Address decoder menyalakan SATU wordline (kabel horizontal), sehingga access FET di baris itu ON.\n• Bitline (kabel vertikal, sepasang per bit) menghubungkan sel ke sense amplifier (saat read) atau ke driver (saat write).\n\nJadi wordline = pemilih baris, bitline = jalur data."},
-{bab:14, sub:"14.2.2 SRAM", q:"Apa fungsi SENSE AMPLIFIER pada memori?",
- opts:["Memperkuat sinyal clock","Mendeteksi perbedaan tegangan yang sangat kecil di bitline dan mengubahnya jadi nilai digital 0/1 dengan cepat","Menyimpan bit secara permanen","Menghitung alamat memori"], a:1,
- exp:"Sel memori sangat kecil, sedangkan bitline panjang dan kapasitansinya besar. Jadi saat read, tegangan bitline hanya berubah sedikit dan pelan.\n\nDaripada menunggu bitline mencapai level logika penuh, sense amplifier mendeteksi selisih kecil itu (di SRAM: selisih antara dua bitline, differential, sehingga tahan noise) lalu langsung mengeluarkan 0 atau 1. Hasilnya, read jauh lebih cepat."},
-{bab:14, sub:"14.2.3 DRAM", q:"Kenapa DRAM disebut \"dynamic\"?",
- opts:["Karena ukurannya bisa berubah","Karena muatan di kapasitornya bocor, sehingga harus terus-menerus di-refresh agar data tidak hilang","Karena aksesnya selalu acak","Karena bisa dipakai sebagai cache dan main memory"], a:1,
- exp:"Sel DRAM = 1 transistor + 1 kapasitor. Tidak ada rangkaian yang \"menjaga\" muatan, sehingga muatan bocor sedikit demi sedikit.\n\nSupaya data tidak hilang, setiap sel harus dibaca lalu ditulis ulang secara berkala (sekitar tiap 10 ms). Isi yang harus terus diperbarui inilah yang membuatnya disebut dynamic.\n\nSRAM disebut \"static\" karena 2 inverter yang saling mengunci menjaga nilainya selama ada listrik, tanpa refresh."},
-{bab:14, sub:"14.2.5 Locality", q:"Apa yang dimaksud dengan PRINSIP LOCALITY (locality of reference)?",
- opts:["Program selalu mengakses alamat secara acak","Jika alamat X diakses sekarang, kemungkinan besar X atau alamat di dekatnya akan diakses lagi dalam waktu dekat","Data harus disimpan dekat CPU secara fisik","Setiap program hanya boleh memakai satu halaman memori"], a:1,
- exp:"Program nyata punya pola akses yang bisa diprediksi:\n• Temporal locality: alamat yang baru diakses kemungkinan diakses lagi (mis. instruksi di dalam loop, variabel lokal).\n• Spatial locality: alamat di dekatnya kemungkinan diakses juga (mis. instruksi berurutan, elemen array).\n\nPrinsip inilah yang membuat cache bekerja: cukup simpan data yang baru dipakai beserta tetangganya di memori kecil yang cepat."},
-{bab:14, sub:"14.2.5 Locality", q:"Apa yang dimaksud dengan WORKING SET sebuah program?",
- opts:["Seluruh isi hard disk","Kumpulan lokasi memori berbeda yang diakses program secara aktif dalam suatu selang waktu","Jumlah register yang dipakai program","Daftar instruksi yang belum dieksekusi"], a:1,
- exp:"Working set = himpunan alamat/blok yang sedang aktif dipakai program dalam satu interval waktu. Ukurannya ternyata cenderung stabil dan tidak terlalu besar.\n\nKalau cache (atau main memory, untuk virtual memory) cukup besar menampung working set, hampir semua akses jadi hit. Kalau terlalu kecil, terjadi banyak miss (di virtual memory sampai thrashing)."},
-{bab:14, sub:"14.2.6 Caches", q:"Apa itu CACHE?",
- opts:["Memori non-volatile untuk menyimpan file","Memori kecil dan cepat (SRAM) di antara CPU dan main memory yang menyimpan salinan data yang baru/sering diakses","Bagian ALU untuk menghitung alamat","Register khusus untuk menyimpan PC"], a:1,
- exp:"Cache adalah SRAM kecil yang cepat, diletakkan di antara CPU dan main memory (DRAM). Cache menyimpan salinan blok data yang baru diakses, berdasarkan prinsip locality.\n\nCPU selalu cek cache dulu:\n• Ada (HIT) → data langsung dikirim, cepat.\n• Tidak ada (MISS) → ambil blok dari memori, simpan di cache, lalu kirim ke CPU.\n\nCache dikelola otomatis oleh hardware dan tidak terlihat oleh programmer."},
-{bab:14, sub:"14.2.6 Caches", q:"Apa beda CACHE HIT dan CACHE MISS?",
- opts:["Hit = data yang diminta ada di cache; miss = tidak ada sehingga harus diambil dari level memori berikutnya","Hit = cache penuh; miss = cache kosong","Hit = penulisan ke cache; miss = pembacaan dari cache","Tidak ada bedanya"], a:0,
- exp:"• Cache HIT: data untuk alamat yang diminta sudah ada di cache (tag cocok dan valid = 1). Waktu akses = hit time (cepat).\n• Cache MISS: data tidak ada di cache. Cache meminta blok dari level berikutnya (L2/DRAM), menyimpannya (mungkin mengganti data lama), lalu mengirim ke CPU. Waktu akses = hit time + miss penalty.\n\nHit ratio = hit / total akses, miss ratio = 1 − hit ratio."},
-{bab:14, sub:"14.2.7 Direct-mapped", q:"Apa fungsi VALID BIT pada setiap cache line?",
- opts:["Menandai bahwa data di line sudah diubah dan berbeda dengan memori","Menandai bahwa tag dan data di line itu berisi informasi yang sah (bukan sampah sisa power-on)","Menandai line yang paling lama tidak dipakai","Menandai bahwa line hanya boleh dibaca"], a:1,
- exp:"Saat komputer dinyalakan, isi SRAM cache acak. Valid bit = 0 berarti line kosong/tidak sah, jadi tidak boleh dianggap hit walau tag-nya kebetulan cocok.\n\nValid bit jadi 1 setelah line diisi data dari memori. CPU juga bisa men-set valid = 0 (FLUSH), mis. setelah disk menulis langsung ke memori sehingga isi cache basi.\n\nJangan tertukar: penanda \"data sudah diubah\" adalah DIRTY bit."},
-{bab:14, sub:"14.2.8 Block Size", q:"Apa yang dimaksud BLOCK SIZE pada cache, dan apa keuntungannya diperbesar?",
- opts:["Jumlah line di cache; memperbesar membuat cache lebih murah","Jumlah word per cache line; memperbesar memanfaatkan spatial locality dan mengurangi overhead tag","Jumlah way; memperbesar mengurangi conflict miss","Ukuran satu word; memperbesar menambah lebar data CPU"], a:1,
- exp:"Block size = berapa word yang disimpan di satu cache line (selalu pangkat 2).\n\nKeuntungan blok besar:\n• Saat miss, word-word tetangga ikut dimuat (spatial locality), sehingga akses berikutnya hit.\n• DRAM cepat untuk membaca word berurutan dalam satu row.\n• Overhead tag + valid per word lebih kecil.\n\nTapi terlalu besar juga buruk: miss penalty naik dan jumlah line berkurang. Ada ukuran optimum (umumnya 64 byte)."},
-{bab:14, sub:"14.2.9 Associative", q:"Apa yang dimaksud dengan FULLY-ASSOCIATIVE cache?",
- opts:["Setiap alamat hanya boleh di satu line tertentu","Sebuah blok boleh disimpan di line MANA SAJA, dan semua tag dibandingkan secara paralel","Cache yang tidak memakai tag","Cache yang hanya punya satu line"], a:1,
- exp:"Di fully-associative (FA) cache, tidak ada index: alamat bisa ditaruh di line mana pun. Setiap line punya comparator sendiri, dan semua tag dicek bersamaan.\n\nKelebihan: tidak ada conflict miss.\nKekurangan: sangat mahal (comparator sebanyak jumlah line).\n\nPerbandingan: direct-mapped = 1 tempat per alamat; N-way set-associative = N tempat (kompromi terbaik)."},
+{lv:2,bab:14,sub:"14.2.1 Memory Technologies",
+ q:"Mengapa cache dibuat dari SRAM, sedangkan main memory dibuat dari DRAM?",
+ o:["SRAM cepat tapi mahal per bit, cocok untuk memori kecil; DRAM padat dan murah, cocok untuk kapasitas besar", "SRAM non-volatile sehingga data cache tidak hilang; DRAM volatile sehingga cocok untuk data sementara", "DRAM lebih cepat dari SRAM sehingga cocok untuk main memory yang paling sering diakses", "SRAM perlu refresh sehingga hanya bisa dibuat kecil; DRAM tidak perlu refresh sehingga bisa dibuat besar"],
+ h:"Bandingkan jumlah transistor per bit: 6T vs 1T1C.",
+ e:"Ini soal trade-off:\n• SRAM: 6 MOSFET per bit → cepat dan tidak perlu refresh, tapi sel besar → mahal → cocok untuk cache yang kecil (KB–MB).\n• DRAM: 1 FET + 1 kapasitor → ~20× lebih kecil per bit → murah → cocok untuk main memory berukuran GB, walau lebih lambat dan perlu refresh.\n\nDigabung dalam hierarki: terasa secepat SRAM, sebesar DRAM.",
+ w:"SRAM dan DRAM sama-sama volatile. DRAM lebih lambat dari SRAM, bukan lebih cepat. Yang perlu refresh justru DRAM, bukan SRAM.",
+ t:"SRAM: cepat-kecil-mahal. DRAM: lambat-besar-murah."},
 
-// ===================== BAB 15: pengertian =====================
-{bab:15, sub:"15.2.1 Beta Performance", q:"Apa yang dimaksud dengan PIPELINING pada prosesor?",
- opts:["Menjalankan satu instruksi sampai selesai baru memulai instruksi berikutnya","Memecah eksekusi instruksi menjadi beberapa tahap (stage) dan menjalankan beberapa instruksi secara tumpang tindih di stage yang berbeda","Menambah jumlah register","Memakai beberapa CPU sekaligus"], a:1,
- exp:"Analogi: mencuci baju (cuci → kering → lipat). Tanpa pipeline, baju ke-2 baru dicuci setelah baju ke-1 selesai dilipat. Dengan pipeline, saat baju ke-1 dikeringkan, baju ke-2 sudah dicuci.\n\nDi prosesor, eksekusi dipecah menjadi IF → RF → ALU → MEM → WB. Setiap cycle ada beberapa instruksi di stage berbeda. Tiap stage pendek, sehingga clock bisa jauh lebih cepat, dan throughput naik (idealnya 1 instruksi selesai tiap cycle)."},
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Apa yang dilakukan stage IF (INSTRUCTION FETCH)?",
- opts:["Menulis hasil ke register","Mengambil instruksi dari memori pada alamat yang ditunjuk PC, dan menghitung PC+4","Membaca operand dari register file","Menjalankan operasi aritmatika"], a:1,
- exp:"Fetch = \"mengambil\". Di stage IF, nilai Program Counter (PC) dikirim ke memori sebagai alamat. Memori mengembalikan 32 bit instruksi, yang dimasukkan ke pipeline register untuk stage RF.\n\nSekaligus, IF menghitung PC+4 (alamat instruksi berikutnya, karena satu instruksi = 4 byte) supaya cycle berikutnya bisa langsung mengambil instruksi selanjutnya."},
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Apa tugas stage RF (Register File) di pipeline Beta?",
- opts:["Menulis hasil ke register tujuan","Membaca operand dari register (RA, RB) dan menyiapkan operand A dan B untuk ALU","Mengakses memori data","Mengambil instruksi dari memori"], a:1,
- exp:"Di stage RF, instruksi sudah ada di instruction register. Field RA dan RB dipakai untuk membaca isi register sumber (port baca register file bersifat kombinasional). Literal/konstanta juga disiapkan. Operand A dan B lalu disimpan di pipeline register untuk stage ALU.\n\nPenting untuk soal hazard: register DIBACA di stage RF, tapi DITULIS di stage WB."},
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Apa fungsi stage WB (WRITE BACK)?",
- opts:["Menulis hasil instruksi ke register tujuan (RC) di register file pada akhir cycle","Menulis data ke disk","Menyimpan instruksi ke cache","Membatalkan instruksi yang salah"], a:0,
- exp:"WB adalah stage terakhir. Hasil dari ALU (untuk instruksi OP) atau data dari memori (untuk LD) ditulis ke register tujuan RC pada akhir cycle.\n\nKarena register baru berubah di WB, instruksi yang membutuhkan hasil itu lebih awal bisa terkena data hazard, sehingga perlu stall atau bypass."},
-{bab:15, sub:"15.2.1 Beta Performance", q:"Apa yang dimaksud dengan CPI?",
- opts:["Clock Per Interrupt","Cycles Per Instruction: rata-rata jumlah clock cycle yang dibutuhkan untuk mengeksekusi satu instruksi","Cache Performance Index","Central Processing Instruction"], a:1,
- exp:"CPI = Cycles Per Instruction, yaitu rata-rata clock cycle per instruksi.\n\nWaktu eksekusi program = jumlah instruksi × CPI × t_CLK.\n• Beta single-cycle: CPI = 1, tapi t_CLK panjang.\n• Pipeline ideal: CPI = 1, t_CLK pendek.\n• Stall dan bubble akibat hazard menaikkan CPI efektif (mis. 4/3)."},
-{bab:15, sub:"15.2.2 5-Stage Pipeline", q:"Apa beda LATENCY dan THROUGHPUT?",
- opts:["Latency = berapa instruksi selesai per detik; throughput = waktu satu instruksi","Latency = waktu dari awal sampai selesai untuk SATU instruksi; throughput = jumlah instruksi yang selesai per satuan waktu","Keduanya sama","Latency hanya untuk memori, throughput hanya untuk CPU"], a:1,
- exp:"• Latency: berapa lama satu pekerjaan dari mulai sampai selesai. Di pipeline 5 stage, latency 1 instruksi = 5 cycle.\n• Throughput: berapa banyak pekerjaan selesai per satuan waktu. Di pipeline ideal = 1 instruksi per cycle.\n\nPipelining tidak mempercepat (malah bisa sedikit memperlama) latency, tapi sangat menaikkan throughput."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Apa yang dimaksud dengan PIPELINE HAZARD?",
- opts:["Kerusakan fisik pada CPU","Situasi ketika eksekusi sebuah instruksi bergantung pada hasil instruksi lain yang masih berada di dalam pipeline, sehingga hasilnya bisa salah jika tidak ditangani","Saat cache penuh","Saat clock terlalu lambat"], a:1,
- exp:"Hazard terjadi karena beberapa instruksi berjalan tumpang tindih, padahal ada ketergantungan di antara mereka.\n\nDua jenis:\n• Data hazard: instruksi butuh DATA dari instruksi sebelumnya yang belum selesai (mis. ADDC menulis R2, SUBC langsung membaca R2).\n• Control hazard: instruksi berikutnya belum diketahui karena branch/jump/exception.\n\nSolusinya: stall, bypass, atau speculation."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Apa yang dimaksud dengan CONTROL HAZARD?",
- opts:["Instruksi butuh data dari instruksi sebelumnya","Pipeline belum tahu instruksi mana yang harus di-fetch berikutnya karena ada branch, jump, atau exception","ALU kelebihan beban","Register file rusak"], a:1,
- exp:"Branch (BEQ/BNE) dan JMP mengubah urutan eksekusi. Tapi keputusan \"lompat atau tidak, dan ke mana\" baru diketahui di stage RF (setelah register RA dibaca). Padahal stage IF sudah harus mengambil instruksi berikutnya.\n\nSolusi: stall IF 1 cycle, atau speculation (tebak PC+4 dan batalkan/annul kalau ternyata branch diambil), atau branch prediction yang lebih pintar."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Apa yang dimaksud dengan STALL pada pipeline?",
- opts:["Mematikan CPU","Menahan instruksi di stage-nya (tidak maju) selama beberapa cycle sampai data yang dibutuhkan siap, sambil mengisi stage berikutnya dengan NOP","Mengeksekusi dua instruksi sekaligus","Melompat ke exception handler"], a:1,
- exp:"Stall = \"berhenti sejenak\". Pipeline register di IF dan RF tidak di-load, sehingga instruksi yang sama dicoba lagi di cycle berikutnya. Karena RF tidak mengirim instruksi asli ke ALU, yang dikirim adalah NOP.\n\nStall selalu benar, tapi setiap cycle stall menambah bubble dan menaikkan CPI."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Apa yang dimaksud dengan NOP atau BUBBLE di pipeline?",
- opts:["Instruksi yang tidak mengubah state CPU sama sekali (no operation), disisipkan saat stall atau annul","Instruksi untuk mematikan interrupt","Instruksi untuk membaca memori","Instruksi untuk menyimpan PC+4"], a:0,
- exp:"NOP = No OPeration. Instruksi ini tidak mengubah register maupun memori. Di Beta contohnya instruksi OP dengan tujuan R31 (R31 selalu 0, jadi menulis ke sana tidak berefek).\n\nNOP disisipkan saat stall (RF mengirim NOP ke ALU) atau saat annul (instruksi yang salah di-fetch diganti NOP). Di pipeline diagram, NOP disebut bubble karena terlihat seperti \"gelembung kosong\" yang mengalir."},
-{bab:15, sub:"15.2.3 Data Hazards", q:"Apa yang dimaksud dengan BYPASSING (FORWARDING)?",
- opts:["Melewati instruksi yang tidak penting","Mengalirkan hasil yang sudah dihitung di stage ALU/MEM/WB langsung ke stage RF, tanpa menunggu hasil itu ditulis ke register file","Menyimpan data ke disk","Mengganti instruksi dengan NOP"], a:1,
- exp:"Sering kali nilai yang dibutuhkan sebenarnya sudah ada di pipeline (mis. sudah keluar dari ALU), hanya belum ditulis ke register file.\n\nBypass MUX di port baca register file bisa memilih nilai dari stage ALU, MEM, atau WB. Prioritasnya dari yang paling baru: ALU → MEM → WB → register file.\n\nDengan bypass, kebanyakan data hazard selesai tanpa stall. Pengecualian: load-to-use (tetap 2 bubble)."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Apa yang dimaksud dengan ANNUL dan FLUSH pada pipeline?",
- opts:["Annul = mengganti satu instruksi dengan NOP; flush = meng-annul semua instruksi di stage-stage sebelumnya","Annul = menulis ke memori; flush = membaca memori","Annul = mempercepat clock; flush = memperlambat clock","Keduanya berarti menyimpan register"], a:0,
- exp:"• Annul: membatalkan sebuah instruksi yang sudah masuk pipeline dengan menggantinya NOP. Contoh: instruksi setelah branch yang ternyata diambil.\n• Flush the pipeline: meng-annul semua instruksi di stage-stage awal sekaligus. Contoh: saat exception terjadi.\n\nAnnul aman karena side effect (tulis register/memori) baru terjadi di stage akhir."},
-{bab:15, sub:"15.2.4 Control Hazards", q:"Apa yang dimaksud dengan SPECULATION (spekulasi) di pipeline?",
- opts:["Menebak nilai/arah eksekusi dan lanjut jalan; kalau tebakan salah, instruksi yang salah dibatalkan","Menunggu sampai semua informasi pasti baru menjalankan instruksi","Menjalankan program secara acak","Menghapus instruksi branch dari program"], a:0,
- exp:"Speculation = menebak supaya pipeline tidak berhenti. Untuk control hazard, Beta menebak instruksi berikutnya ada di PC+4.\n• Tebakan benar (branch tidak diambil) → tidak ada bubble.\n• Tebakan salah (branch diambil/JMP) → instruksi di IF di-annul, 1 bubble.\n\nCPU modern memakai branch prediction yang lebih pintar dan bisa benar 95–99%."},
+{lv:2,bab:14,sub:"14.2.8 Cache Conflicts",
+ q:"Pada direct-mapped cache, instruksi loop di word address 1024 dan data di word address 2048 sama-sama dipetakan ke line 0, sehingga keduanya terus saling mengusir. Miss jenis apa ini?",
+ o:["Conflict miss","Compulsory miss","Capacity miss","Page fault"],
+ h:"Cache-nya tidak penuh, tapi dua alamat berebut tempat yang sama.",
+ e:"Tiga jenis miss (3C):\n• Compulsory: akses pertama kali ke sebuah blok, cache belum pernah menyimpannya.\n• Capacity: working set lebih besar dari kapasitas cache.\n• Conflict: dua alamat aktif dipetakan ke line/set yang sama sehingga saling mengusir, walau cache masih banyak yang kosong.\n\nDi soal ini, hit rate bisa jatuh dari 100% ke 0% hanya karena alamat data dipindah.",
+ w:"Compulsory hanya terjadi di akses pertama. Capacity terjadi karena cache kurang besar. Page fault terjadi di virtual memory.",
+ t:"Solusi conflict miss = tambah associativity (N-way)."},
 
-// ===================== BAB 16: pengertian =====================
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa yang dimaksud dengan VIRTUAL MEMORY?",
- opts:["Memori palsu yang tidak benar-benar ada","Sistem yang membuat setiap program melihat address space besar miliknya sendiri; hardware (MMU) dan OS menerjemahkannya ke memori fisik dan memindahkan data dari/ke disk sesuai kebutuhan","Cache L1 pada CPU","Register tambahan di CPU"], a:1,
- exp:"Dengan virtual memory, program memakai VIRTUAL address. MMU menerjemahkannya ke PHYSICAL address memakai page map. Halaman yang belum ada di memori diambil dari disk saat dibutuhkan (page fault).\n\nManfaat:\n1. Program bisa lebih besar dari memori fisik (main memory jadi \"cache\" untuk disk).\n2. Setiap program punya address space sendiri dan terlindungi dari program lain.\n3. Memungkinkan timesharing (banyak program bergantian)."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa beda VIRTUAL ADDRESS dan PHYSICAL ADDRESS?",
- opts:["Virtual address dipakai program/CPU; physical address adalah alamat sebenarnya di main memory, hasil terjemahan MMU","Physical address lebih kecil dari virtual address selalu","Virtual address hanya untuk data, physical untuk instruksi","Keduanya selalu sama"], a:0,
- exp:"• Virtual address (VA): alamat yang dihasilkan CPU saat menjalankan program. Setiap program punya ruang alamat virtualnya sendiri (VA 0 di program A beda dengan VA 0 di program B).\n• Physical address (PA): alamat sebenarnya di DRAM.\n\nMMU mengubah VA → PA: VPN diganti PPN, offset tetap. Ukuran VA dan PA tidak harus sama."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa itu MMU (Memory Management Unit)?",
- opts:["Unit di CPU untuk perkalian","Hardware di antara CPU dan main memory yang menerjemahkan virtual address menjadi physical address dan memicu page fault jika halaman tidak ada","Software untuk mengatur file","Bagian dari hard disk"], a:1,
- exp:"MMU adalah hardware penerjemah alamat. Untuk setiap akses memori, MMU:\n1. Mengambil VPN dari virtual address.\n2. Mencari PPN di TLB, atau di page map kalau TLB miss.\n3. Kalau resident, membentuk PA = PPN ‖ offset.\n4. Kalau tidak resident, memicu exception page fault supaya OS memuat halaman dari disk.\n\nPrinsipnya: yang sering dan harus cepat (translasi) di hardware; yang jarang (page fault) di software."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa yang dimaksud dengan PAGE pada virtual memory?",
- opts:["Satu instruksi","Blok berukuran tetap (pangkat 2, mis. 4 KB) yang menjadi satuan pembagian address space virtual dan fisik, serta satuan pemindahan data dari/ke disk","Satu byte data","Satu baris di cache"], a:1,
- exp:"Address space virtual dan fisik dibagi menjadi blok-blok sama besar (page), umumnya 4–16 KB. MMU memetakan per page, bukan per byte, sehingga tabelnya jauh lebih kecil.\n\nAlamat dipecah: page number (VPN/PPN) di bit atas dan page offset (p bit) di bit bawah. Page besar karena membaca banyak byte berurutan dari disk hampir sama mahalnya dengan membaca satu byte (dan sesuai prinsip locality)."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa itu PAGE TABLE (page map)?",
- opts:["Daftar file di disk","Tabel dengan satu entri per virtual page yang berisi resident bit, dirty bit, dan PPN, dipakai MMU untuk menerjemahkan VPN ke PPN","Tabel isi cache","Daftar process yang sedang berjalan"], a:1,
- exp:"Page table/page map diindeks dengan VPN. Setiap entri berisi:\n• R (resident): 1 kalau halaman ada di memori fisik.\n• D (dirty): 1 kalau halaman sudah ditulis sejak dimuat dari disk.\n• PPN: di physical page mana halaman itu berada.\n\nJumlah entri = 2^v (jumlah virtual page). Karena besar, page table disimpan di main memory, dan translasi yang sering dipakai di-cache di TLB."},
-{bab:16, sub:"16.2.3 Page Faults", q:"Apa itu PAGE FAULT?",
- opts:["Error karena program salah tulis","Exception yang terjadi saat CPU mengakses virtual page yang tidak resident (R = 0) di memori fisik, sehingga OS harus memuatnya dari disk","Kerusakan pada page table","Saat TLB penuh"], a:1,
- exp:"Page fault = \"miss\" di level virtual memory. Saat MMU menemukan R = 0 untuk VPN yang diminta, ia memicu exception. OS (page fault handler) lalu:\n1. Memilih halaman korban (mis. LRU) kalau memori penuh; kalau korban dirty, tulis ke disk.\n2. Membaca halaman yang diminta dari disk.\n3. Mengupdate page map (R = 1, PPN).\n4. Mengulang instruksi yang tadi gagal.\n\nPage fault itu normal, bukan bug, terutama saat program baru mulai."},
-{bab:16, sub:"16.2.3 Page Faults", q:"Apa yang dimaksud dengan DEMAND PAGING?",
- opts:["Memuat seluruh program ke memori sebelum dijalankan","Memuat halaman dari disk ke memori hanya ketika halaman itu benar-benar diakses (lewat page fault)","Meminta pengguna memilih halaman","Menghapus halaman yang tidak dipakai secara berkala"], a:1,
- exp:"Awalnya semua halaman program ada di disk dan tidak ada yang resident. Setiap kali program menyentuh halaman yang belum ada, terjadi page fault dan halaman dimuat. Jadi halaman dimuat \"sesuai permintaan\" (on demand).\n\nSetelah beberapa page fault di awal, working set sudah ada di memori dan page fault jadi jarang."},
-{bab:16, sub:"16.2.3 Page Faults", q:"Apa yang dimaksud dengan THRASHING?",
- opts:["Program yang berjalan sangat cepat","Kondisi ketika program terus-menerus mengalami page fault (working set lebih besar dari memori), sehingga sebagian besar waktu habis untuk akses disk dan program sangat lambat","Kerusakan hard disk","Cache yang selalu hit"], a:1,
- exp:"Kalau working set program tidak muat di memori fisik, halaman yang baru diusir segera dibutuhkan lagi, lalu fault lagi, dan seterusnya. Karena setiap page fault butuh akses disk (~ms), program jadi luar biasa lambat.\n\nSolusinya: tambah memori, atau ubah program supaya pola aksesnya lebih lokal."},
-{bab:16, sub:"16.2.2 Basics of VM", q:"Apa arti RESIDENT BIT (R) dan DIRTY BIT (D) pada entri page table?",
- opts:["R = halaman read-only; D = halaman rusak","R = 1 jika halaman ada di memori fisik; D = 1 jika halaman sudah ditulis sehingga berbeda dengan salinan di disk","R = halaman milik kernel; D = halaman milik user","R = halaman sedang dibaca; D = halaman sedang dihapus"], a:1,
- exp:"• R (Resident): 1 = halaman ada di DRAM, PPN valid, translasi bisa langsung. 0 = tidak ada, akses akan memicu page fault.\n• D (Dirty): 0 saat halaman baru dimuat (\"bersih\", sama dengan disk). Jadi 1 kalau CPU melakukan store ke halaman itu.\n\nSaat halaman dirty dipilih sebagai korban, isinya harus ditulis ke disk dulu. Kalau D = 0, cukup set R = 0. Konsepnya sama dengan dirty bit di cache write-back."},
-{bab:16, sub:"16.2.4 Building the MMU", q:"Apa itu TLB (Translation Look-aside Buffer)?",
- opts:["Buffer untuk data dari disk","Cache kecil dan cepat khusus untuk menyimpan hasil translasi VPN → PPN yang baru dipakai","Tabel daftar process","Register untuk alamat exception handler"], a:1,
- exp:"Page table ada di main memory, jadi tanpa TLB setiap akses virtual butuh 2 akses memori (baca entri page table, lalu baca data).\n\nTLB menyimpan pasangan VPN → PPN yang baru dipakai. Biasanya fully-associative dan hit ratio-nya > 99% berkat locality. Jadi TLB adalah \"cache untuk page table\"."},
-{bab:16, sub:"16.2.5 Contexts", q:"Apa yang dimaksud dengan CONTEXT dan CONTEXT SWITCH?",
- opts:["Context = isi cache; context switch = flush cache","Context = page map yang menentukan arti virtual address untuk satu program; context switch = mengganti page map aktif saat berpindah ke program lain","Context = register PC; context switch = JMP","Context = file terbuka; context switch = menutup file"], a:1,
- exp:"Context adalah \"aturan terjemahan\" alamat milik satu program, yaitu page map-nya. Setiap program punya context sendiri, sehingga VA yang sama di dua program menunjuk lokasi fisik berbeda dan program saling terlindungi.\n\nContext switch = mengganti context aktif (memuat ulang register page-table/page-directory, dan context-number untuk TLB) saat OS berpindah dari program satu ke program lain. Ini dasar timesharing."},
-{bab:16, sub:"16.2.5 Contexts", q:"Apa beda KERNEL MODE dan USER MODE?",
- opts:["Tidak ada bedanya","Kernel mode = mode istimewa untuk OS, boleh mengakses MMU, I/O, dan seluruh memori fisik; user mode = mode program biasa yang aksesnya dibatasi","Kernel mode untuk game, user mode untuk kantor","User mode lebih cepat dari kernel mode"], a:1,
- exp:"• Kernel mode (supervisor mode): OS berjalan di sini, dengan hak istimewa: mengatur MMU/page map, mengakses perangkat I/O, menangani exception. Di Beta ditandai bit 31 PC = 1, dan interrupt dimatikan.\n• User mode: aplikasi biasa. Tidak boleh mengakses resource sensitif secara langsung; harus meminta OS lewat supervisor call (SVC).\n\nPemisahan ini menjaga keamanan dan mencegah satu program merusak program lain."},
+{lv:2,bab:14,sub:"14.2.9 Associative Caches",
+ q:"Organisasi cache mana yang TIDAK PERNAH mengalami conflict miss, tetapi paling mahal?",
+ o:["Fully-associative","Direct-mapped","2-way set-associative","4-way set-associative"],
+ h:"Data boleh disimpan di line MANA SAJA.",
+ e:"• Direct-mapped: 1 tempat per alamat, 1 comparator → murah, rawan conflict.\n• N-way set-associative: N tempat per alamat, N comparator → kompromi terbaik (umumnya 4–8 way).\n• Fully-associative: boleh di line mana saja, 1 comparator PER LINE → tidak ada conflict miss, tapi sangat mahal jika line-nya banyak.\n\nCatatan: 8-way dengan banyak set kinerjanya hampir setara fully-associative, jauh lebih murah.",
+ w:"Direct-mapped paling rawan conflict. 2-way dan 4-way masih bisa conflict jika jumlah region aktif melebihi jumlah way.",
+ t:"Makin banyak way → makin sedikit conflict, tapi makin mahal dan hit time bisa naik."},
 
-// ===================== BAB 17: pengertian =====================
-{bab:17, sub:"17.2.2 Processes", q:"Apa yang dimaksud dengan PROCESS?",
- opts:["Satu instruksi assembly","Program yang sedang berjalan beserta seluruh state-nya: register, PC, address space, state MMU, dan state I/O","File executable di disk","Satu stage di pipeline"], a:1,
- exp:"Program = kode di disk (pasif). Process = program yang sedang DIJALANKAN (aktif), lengkap dengan:\n• nilai register dan PC,\n• isi virtual address space (code, data, stack, heap),\n• state MMU (context, page map),\n• state I/O (file terbuka, koneksi, input keyboard).\n\nOS memberi setiap process ilusi punya \"virtual machine\" sendiri."},
-{bab:17, sub:"17.2.2 Processes", q:"Apa peran OPERATING SYSTEM (OS) dalam virtualisasi prosesor?",
- opts:["Hanya menampilkan tampilan desktop","Program istimewa di kernel mode yang mengatur pembagian CPU, memori, dan I/O di antara banyak process, sehingga tiap process merasa punya mesin sendiri","Hardware yang menggantikan CPU","Compiler untuk menerjemahkan program"], a:1,
- exp:"OS (kernel) adalah process khusus berhak istimewa. Tugasnya:\n• Menjadwalkan process bergantian di CPU (timesharing).\n• Mengatur MMU agar setiap process punya address space terpisah.\n• Menyediakan periferal virtual: window, file, koneksi jaringan.\n• Menangani interrupt, exception, dan supervisor call.\n\nHasilnya, satu mesin fisik terlihat seperti banyak virtual machine."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa yang dimaksud dengan TIMESHARING?",
- opts:["Membagi memori menjadi page","Membagi waktu CPU untuk banyak process secara bergantian dan cepat, sehingga semuanya tampak berjalan bersamaan","Menyimpan waktu di register TOD","Membagi disk menjadi partisi"], a:1,
- exp:"Timesharing = time-multiplexing CPU. Timer menyela process yang sedang jalan secara periodik. OS menyimpan state process itu, lalu memuat state process berikutnya (round-robin), dan seterusnya.\n\nKarena pergantiannya sangat cepat, pengguna melihat semua program seolah berjalan bersamaan. Bagi setiap process, jeda itu tidak terasa (transparan)."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa yang dimaksud dengan INTERRUPT?",
- opts:["Bug di program","Sinyal dari perangkat eksternal (mis. timer, keyboard) yang menghentikan sementara program yang berjalan agar CPU menjalankan handler di OS, lalu kembali melanjutkan program","Instruksi untuk mematikan komputer","Instruksi branch biasa"], a:1,
- exp:"Interrupt adalah \"panggilan mendadak\" dari luar CPU (asinkron). Di Beta: perangkat menyalakan IRQ, hardware menyimpan PC+4 di XP, lalu lompat ke handler di kernel (timer → 0x80000008).\n\nHandler menyimpan register, melayani event (mis. menambah jam TOD atau memanggil Scheduler), memulihkan register, lalu kembali dengan JMP(XP − 4). Program yang diinterupsi tidak sadar pernah disela."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa fungsi TIMER INTERRUPT dalam timesharing?",
- opts:["Mengukur suhu CPU","Menyela program secara periodik sehingga OS mendapat kesempatan untuk mengganti process yang berjalan, meskipun program itu tidak pernah menyerahkan CPU","Mempercepat clock","Me-refresh DRAM"], a:1,
- exp:"Tanpa timer, program yang tidak pernah memanggil OS (mis. loop panjang) akan menguasai CPU selamanya. Timer menghasilkan interrupt periodik (mis. 60× per detik). Setiap beberapa tick (QUANTUM), handler memanggil Scheduler() untuk berpindah ke process berikutnya.\n\nInilah teknologi kunci yang membuat timesharing bisa dipaksakan."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa itu PCB (Process Control Block)?",
- opts:["Bagian CPU untuk mengontrol pipeline","Struktur data di OS (satu per process) yang menyimpan state lengkap sebuah process (register, state MMU, info I/O) selama process itu tidak sedang berjalan","Blok cache khusus process","Tombol power pada komputer"], a:1,
- exp:"ProcTbl di TinyOS adalah array PCB, satu per process. Isinya: salinan semua register (MState), state MMU (page map), dan info lain (mis. console yang terhubung).\n\nSaat Scheduler() berjalan: state process sekarang disimpan dari UserMState ke PCB-nya, CUR = (CUR + 1) mod N, lalu state process baru dimuat dari PCB-nya ke UserMState. PCB adalah \"tempat tidur\" process yang sedang menunggu giliran."},
-{bab:17, sub:"17.2.3 Timesharing", q:"Apa fungsi SCHEDULER pada OS?",
- opts:["Mengatur jadwal backup","Memilih dan berpindah ke process berikutnya yang akan dijalankan (di TinyOS secara round-robin), dengan menyimpan state process lama dan memuat state process baru","Mengatur kecepatan clock","Menghapus process yang error"], a:1,
- exp:"Scheduler adalah inti timesharing. Di TinyOS sangat sederhana:\n1. ProcTbl[CUR].State = UserMState (simpan process sekarang).\n2. CUR = (CUR + 1) mod N (round-robin ke process berikutnya).\n3. UserMState = ProcTbl[CUR].State, lalu set MMU ke context process baru.\n\nSaat interrupt handler kembali, register dimuat dari UserMState yang baru, sehingga process yang berbeda lanjut berjalan."},
-{bab:17, sub:"17.2.4 Illegal Instructions", q:"Apa yang dimaksud dengan EXCEPTION (dibanding interrupt)?",
- opts:["Exception dan interrupt sama persis","Exception = kejadian luar biasa yang dipicu oleh instruksi itu sendiri (mis. opcode ilegal, page fault, bagi nol); interrupt = sinyal dari perangkat eksternal","Exception hanya terjadi saat reset","Exception adalah nama lain dari branch"], a:1,
- exp:"Keduanya ditangani dengan cara mirip (simpan PC+4 ke XP, lompat ke handler di kernel), tapi sumbernya berbeda:\n• Exception: SINKRON, disebabkan instruksi yang sedang dieksekusi, mis. illegal opcode (→ 0x80000004), page fault, alamat ilegal, pembagian dengan 0.\n• Interrupt: ASINKRON, dari luar CPU, mis. timer atau keyboard.\n\nIllop bisa dimanfaatkan untuk emulasi instruksi dan supervisor call."},
-{bab:17, sub:"17.2.4 Illegal Instructions", q:"Apa yang dimaksud dengan EMULASI instruksi oleh OS (contoh: SWAPREG)?",
- opts:["Menjalankan instruksi di komputer lain","OS menjalankan lewat software sebuah instruksi yang tidak didukung hardware: instruksi itu memicu illop, lalu handler meniru efeknya dan program lanjut seolah instruksi itu ada","Mengganti CPU dengan versi baru","Menghapus instruksi dari program"], a:1,
- exp:"Opcode \"ilegal\" hanya berarti hardware tidak mengimplementasikannya. Saat dieksekusi, CPU melompat ke illop handler. Handler melihat opcode (mis. 2 = SWAPREG), mengambil field Ra dan Rc, lalu menukar dua nilai register yang tersimpan di UserMState.\n\nSaat register di-restore, efeknya sama seperti instruksi asli. Dengan begini ISA bisa diperluas lewat software."},
-{bab:17, sub:"17.2.5 Supervisor Calls", q:"Apa yang dimaksud dengan SUPERVISOR CALL (SVC)?",
- opts:["Panggilan telepon ke admin","Cara terkontrol bagi program user-mode untuk meminta layanan OS (mis. baca keyboard, waktu, file) dengan masuk ke kernel lewat titik masuk tertentu","Instruksi untuk mematikan OS","Interrupt dari timer"], a:1,
- exp:"Program user tidak boleh langsung mengakses kode/data OS atau perangkat I/O (alasan keamanan, dan context MMU-nya berbeda). Jadi program memanggil SVC: semacam pemanggilan prosedur ke kernel, tapi hanya ke titik masuk resmi (API, mis. POSIX).\n\nDi Beta, SVC = illegal instruction dengan opcode 1; bit rendahnya menunjukkan layanan apa (ReadCh, WrCh, Yield, Halt, GetTOD, dll.). Hasil dikembalikan lewat register yang disimpan di UserMState."},
-{bab:17,sub:"17.2 Interrupts",q:"Apa yang terjadi pada register XP saat terjadi interrupt atau exception di Beta?",opts:["XP diisi PC+4 dari instruksi yang sedang berjalan, supaya handler tahu alamat untuk kembali","XP diisi alamat handler interrupt","XP di-reset menjadi 0 agar program mulai dari awal","XP berisi nomor process yang sedang aktif"],a:0,exp:"XP (exception pointer, R30) adalah register khusus yang menyimpan alamat kembali ketika interrupt/exception terjadi.\n\nUrutan kejadian di Beta:\n1. Hardware menyimpan PC+4 ke XP (R30).\n2. PC diganti ke alamat handler (mis. 0x80000008 untuk interrupt eksternal), dan bit supervisor (PC[31]) jadi 1 → masuk kernel mode.\n3. Handler menyimpan register user ke UserMState, melayani interrupt, lalu me-restore register.\n4. Handler menjalankan SUBC(XP,4,XP) supaya instruksi yang terinterupsi dijalankan ulang, lalu JMP(XP) untuk kembali.\n\nKenapa dikurangi 4? Karena XP berisi PC+4, sedangkan instruksi yang terinterupsi belum selesai dieksekusi dan harus diulang. (Untuk SVC justru TIDAK dikurangi, karena SVC sudah 'selesai' dan kita mau lanjut ke instruksi berikutnya.)"}
-);
+{lv:2,bab:14,sub:"14.2.9 Replacement Policy",
+ q:"Replacement policy LRU (Least Recently Used) memilih line mana untuk diganti?",
+ o:["Line yang paling lama tidak dipakai","Line yang paling lama berada di cache, tidak peduli kapan terakhir dipakai","Line yang dipilih secara acak","Line yang paling sering dipakai"],
+ h:"Least Recently Used = terakhir dipakainya paling lama.",
+ e:"Saat set penuh dan terjadi miss, satu line harus dikorbankan:\n• LRU: ganti yang paling lama tidak diakses. Bekerja baik karena locality, tapi mahal (8-way butuh log2(8!) ≈ 16 bit state per set), jadi sering dipakai versi aproksimasinya.\n• FIFO: ganti yang paling dulu MASUK.\n• Random: pilih acak, satu-satunya yang tidak bisa ‘dikalahkan’ program jahat.\n\nDirect-mapped tidak butuh policy karena hanya ada 1 pilihan.",
+ w:"‘Paling lama berada di cache’ = FIFO. Acak = Random. Mengganti yang paling sering dipakai justru kebalikan dari LRU.",
+ t:"LRU melihat kapan terakhir DIPAKAI. FIFO melihat kapan MASUK."},
 
-</script>
-<script>
-(function(){
-const KEY="orkom-quiz-v1";
-const LETTERS=["A","B","C","D"];
-// stable option shuffle per question
+{lv:2,bab:14,sub:"14.2.10 Write Strategies",
+ q:"Pada cache write-back dengan dirty bit, kapan data ditulis ke main memory?",
+ o:["Hanya saat line yang dirty (sudah diubah) di-evict karena diganti line lain", "Setiap kali CPU melakukan ST, supaya memori selalu sama dengan cache", "Saat line apa pun di-evict, baik sudah diubah maupun belum", "Setiap kali terjadi cache hit pada line yang dirty"],
+ h:"Write-back menunda penulisan selama mungkin.",
+ e:"Alurnya:\n1. Miss → line diisi dari memori, dirty = 0.\n2. ST ke line itu → hanya cache yang diubah, dirty = 1.\n3. Line itu harus diganti → jika dirty = 1, tulis balik ke memori dulu. Jika dirty = 0, langsung timpa.\n\nCPU hanya tertunda saat miss yang mengharuskan write-back line dirty.",
+ w:"Menulis di setiap ST = write-through. Menulis setiap evict tanpa melihat dirty = write-back polos tanpa dirty bit (boros). Hit tidak memicu penulisan ke memori.",
+ t:"Write-back + dirty = tulis ke memori hanya saat evict line dirty."},
+
+{lv:2,bab:15,sub:"15.2.1 Improving Beta Performance",
+ q:"Pada pipeline, panjang clock period (t_CLK) ditentukan oleh…",
+ o:["Delay stage yang paling lambat","Jumlah delay semua stage","Rata-rata delay semua stage","Delay stage yang paling cepat"],
+ h:"Semua stage harus selesai dalam satu cycle yang sama.",
+ e:"Di pipeline, semua stage bekerja bersamaan dan maju setiap clock. Clock harus cukup panjang agar stage TERLAMBAT pun sempat selesai.\n\nJadi t_CLK = delay stage paling lambat (ditambah overhead register pipeline).\n\nItulah sebabnya speedup ideal 5× hanya tercapai jika pekerjaan kelima stage sama rata.",
+ w:"‘Jumlah semua stage’ itu t_CLK Beta single-cycle (tanpa pipeline). Rata-rata atau stage tercepat tidak cukup karena stage lambat tidak akan sempat selesai.",
+ t:"Pipeline secepat stage terlambatnya."},
+
+{lv:2,bab:15,sub:"15.2.3 Load-to-use Hazard",
+ q:"Pada Beta dengan FULL BYPASS, instruksi yang langsung memakai hasil LD tepat sesudahnya tetap harus stall. Mengapa?",
+ o:["Data LD baru tersedia setelah stage MEM, belum ada saat instruksi berikutnya butuh di RF", "Bypass hanya tersedia dari stage ALU, sehingga hasil dari stage MEM dan WB tidak bisa diteruskan", "Instruksi LD selalu memicu cache miss, sehingga pipeline harus menunggu main memory", "Register tujuan LD selalu R31, sehingga hasilnya tidak bisa dipakai instruksi lain"],
+ h:"Untuk ADD, hasilnya sudah ada di ALU. Untuk LD, hasilnya baru ada setelah akses memori.",
+ e:"Untuk instruksi ALU, hasil sudah ada di stage ALU dan bisa di-bypass langsung.\n\nUntuk LD, stage ALU hanya menghitung ALAMAT. Datanya baru keluar dari memori dan tersedia saat LD berada di WB. Instruksi pemakai yang ada di RF harus menunggu sampai saat itu.\n\nAkibatnya: 2 bubble walau sudah full bypass. Solusinya, compiler bisa menyisipkan instruksi independen di antara LD dan pemakainya.",
+ w:"Full bypass punya jalur dari ALU, MEM, dan WB. LD tidak selalu miss. R31 justru tidak pernah memicu stall karena selalu bernilai 0.",
+ t:"Load-to-use = 2 bubble, walau full bypass."},
+
+{lv:2,bab:15,sub:"15.2.4 Control Hazards",
+ q:"Mengapa speculation ‘selalu tebak PC+4’ aman, walau tebakannya kadang salah?",
+ o:["Tulis register/memori baru terjadi di stage akhir, jadi instruksi salah bisa di-annul dulu", "Branch di program hampir tidak pernah diambil, sehingga tebakan PC+4 praktis selalu benar", "CPU menyimpan salinan seluruh register sebelum setiap branch dan memulihkannya jika salah", "Compiler selalu menaruh instruksi NOP setelah branch sehingga tebakan tidak berpengaruh"],
+ h:"Kapan sebuah instruksi benar-benar mengubah state?",
+ e:"Instruksi yang salah-tebak (mis. di PC+4 padahal branch diambil) baru sampai di IF atau RF ketika kesalahan diketahui. Ia belum sampai ke MEM atau WB, jadi belum menulis apa-apa.\n\nCukup ganti dengan NOP (annul), tidak ada yang perlu dipulihkan. Branch Beta diputuskan di RF, jadi salah tebak hanya membuang 1 cycle.",
+ w:"Branch sering diambil (mis. di akhir loop), jadi tebakan bisa salah. CPU tidak menyimpan salinan register. Mengisi slot setelah branch adalah branch delay slot, teknik lain yang bukan alasan speculation aman.",
+ t:"Spekulasi aman karena ‘belum ada yang ditulis’."},
+
+{lv:2,bab:16,sub:"16.2.1 Even More Memory Hierarchy",
+ q:"Mengapa virtual memory memakai page yang besar, penempatan fully-associative, write-back, dan penanganan miss oleh software?",
+ o:["Miss penalty ke disk sangat besar (~100.000× DRAM), sehingga semua desain diarahkan untuk menekan jumlah miss", "Disk lebih cepat dari DRAM untuk transfer besar, sehingga page besar dan fully-associative paling efisien", "Hardware MMU tidak mampu membandingkan banyak tag sekaligus, sehingga tugasnya dipindah ke software", "Page kecil tidak bisa ditangani TLB, sehingga ukuran page harus dibuat besar"],
+ h:"Satu kali miss ke disk itu sangat mahal.",
+ e:"Karena disk ~100.000× lebih lambat dari DRAM:\n• Fully-associative: halaman boleh di mana saja agar tidak ada conflict miss.\n• Page besar (4–16 KB): begitu head disk di posisi, word berikutnya hampir gratis.\n• Write-back: disk hanya ditulis saat halaman dirty diganti.\n• Miss oleh software: ribuan instruksi handler tetap jauh lebih cepat dari satu akses disk, dan software bisa memakai policy yang lebih pintar.",
+ w:"Disk jauh lebih lambat dari DRAM. Miss ditangani software karena jarang dan disk sangat lambat, bukan karena hardware tak mampu. TLB bisa menangani page kecil, hanya saja page besar lebih efisien untuk disk.",
+ t:"Pilihan desainnya sama dengan cache, hanya versi ekstrem."},
+
+{lv:2,bab:17,sub:"17.2.3 One Interrupt at a Time",
+ q:"Di Beta, kode OS berjalan di kernel mode dengan interrupt dimatikan. Apa akibatnya jika OS terjebak infinite loop?",
+ o:["Mesin freeze dan satu-satunya jalan keluar adalah reset atau power-cycle", "Timer interrupt menyela loop itu dan scheduler pindah ke process lain", "OS mendeteksi loop lewat exception dan menghentikannya secara otomatis", "Program user mengirim SVC untuk menghentikan kernel yang macet"],
+ h:"Siapa yang bisa menyela kode kernel?",
+ e:"Interrupt dimatikan di kernel mode supaya interrupt kedua tidak menimpa UserMState saat interrupt pertama belum selesai ditangani.\n\nKonsekuensinya: kode kernel tidak bisa disela siapa pun, termasuk timer. Jika kernel loop selamanya, tidak ada yang bisa menghentikannya → mesin freeze → harus reset.\n\nSebaliknya, di user mode interrupt selalu aktif, jadi program user yang macet tetap bisa dihentikan OS.",
+ w:"Timer tidak bisa menyela kode kernel karena interrupt dimatikan. Loop bukan exception. Program user tidak bisa berjalan selama kernel macet, jadi tidak bisa mengirim SVC.",
+ t:"Kernel tidak bisa diinterupsi; user mode bisa."},
+
+{lv:2,bab:17,sub:"17.2.5 Supervisor Calls",
+ q:"Setelah timer interrupt, handler kembali dengan XP − 4. Setelah SVC selesai, handler kembali TANPA mengurangi 4. Mengapa berbeda?",
+ o:["Instruksi yang disela belum dieksekusi jadi harus diulang; SVC sudah selesai dilayani jadi lanjut", "Interrupt menyimpan PC+8 ke XP, sedangkan SVC menyimpan PC+4, sehingga selisihnya harus dikoreksi", "SVC dijalankan ulang di giliran berikutnya, sedangkan instruksi yang diinterupsi langsung dilewati", "Handler interrupt berjalan di user mode, sedangkan handler SVC berjalan di kernel mode"],
+ h:"XP berisi PC+4. Instruksi mana yang ingin dijalankan berikutnya di masing-masing kasus?",
+ e:"Hardware selalu menyimpan PC+4 ke XP.\n• Interrupt: instruksi di PC belum sempat dieksekusi (dibatalkan). Agar tidak hilang, handler kembali ke XP − 4 = PC, jadi instruksi itu diulang.\n• SVC: instruksi SVC itu sendiri sudah ‘dieksekusi’ oleh OS. Program harus lanjut ke instruksi berikutnya, yaitu XP = PC+4.\n\nPengecualian: SVC yang harus menunggu (mis. ReadCh tanpa tombol) sengaja memakai XP − 4 supaya diulang di giliran berikutnya.",
+ w:"Keduanya sama-sama menyimpan PC+4. Pilihan ketiga terbalik (kecuali SVC yang menunggu, seperti ReadCh). Kedua handler sama-sama berjalan di kernel mode.",
+ t:"Interrupt → ulang (XP−4). SVC → lanjut (XP)."},
+
+// ===== LEVEL 3 · Hitungan & analisis =====
+{lv:3,bab:14,sub:"14.2.6 AMAT",
+ q:"Cache punya hit time 4 cycle, akses main memory 100 cycle, dan hit ratio 99%. Berapa AMAT-nya?",
+ o:["5 cycle","4 cycle","4,99 cycle","104 cycle"],
+ h:"AMAT = HitTime + MissRatio × MissPenalty.",
+ s:["Tulis rumusnya: AMAT = HitTime + MissRatio × MissPenalty.","Miss ratio = 1 − 0,99 = 0,01.","AMAT = 4 + 0,01 × 100 = 4 + 1 = 5 cycle."],
+ e:"Hit time selalu dibayar karena cache selalu dicek dulu. Miss penalty hanya dibayar pada 1% akses.\n\nAMAT = 4 + 0,01 × 100 = 5 cycle.\n\nIni sama dengan contoh di slide: agar AMAT = 5 cycle, butuh hit ratio 99%.",
+ w:"4 cycle lupa menambah penalti miss. 104 cycle menganggap setiap akses miss. 4,99 salah memakai hit ratio sebagai pengali.",
+ t:"Selalu ubah hit ratio ke miss ratio dulu."},
+
+{lv:3,bab:15,sub:"15.2.1 Execution Time",
+ q:"Sebuah program mengeksekusi 10⁹ instruksi dengan CPI rata-rata 1,2 pada clock 1 GHz (t_CLK = 1 ns). Berapa waktu eksekusinya?",
+ o:["1,2 detik","1 detik","0,83 detik","12 detik"],
+ h:"Waktu = #Instruksi × CPI × t_CLK.",
+ s:["Rumus: Waktu = #Instruksi × CPI × t_CLK.","= 10⁹ × 1,2 × 1 ns.","= 1,2 × 10⁹ ns = 1,2 detik."],
+ e:"Waktu eksekusi = 10⁹ × 1,2 × 10⁻⁹ s = 1,2 s.\n\nCPI 1,2 artinya rata-rata ada 0,2 cycle tambahan per instruksi, misalnya karena stall dan annul akibat hazard pipeline.",
+ w:"1 detik mengabaikan CPI. 0,83 membagi dengan CPI, padahal seharusnya dikali. 12 detik salah satu orde.",
+ t:"Ingat satuan: 1 GHz ↔ 1 ns."},
+
+{lv:3,bab:16,sub:"16.2.2 Paging",
+ q:"Virtual address 32 bit dengan ukuran page 4 KB. Berapa bit page offset dan berapa bit VPN?",
+ o:["Offset 12 bit, VPN 20 bit","Offset 4 bit, VPN 28 bit","Offset 20 bit, VPN 12 bit","Offset 10 bit, VPN 22 bit"],
+ h:"Offset = log2(ukuran page dalam byte).",
+ s:["Ukuran page 4 KB = 4 × 1024 = 4096 = 2¹² byte.","Offset = log2(4096) = 12 bit.","VPN = 32 − 12 = 20 bit."],
+ e:"Page offset menunjuk byte di dalam satu page, jadi butuh log2(ukuran page) bit. Sisanya adalah nomor page.\n\n4 KB = 2¹² → offset 12 bit → VPN = 32 − 12 = 20 bit → ada 2²⁰ ≈ 1 juta virtual page.",
+ w:"Offset 4 bit salah membaca ‘4 KB’ sebagai 2⁴. Pilihan ketiga terbalik. Offset 10 bit untuk page 1 KB.",
+ t:"1 KB = 2¹⁰, 4 KB = 2¹², 16 KB = 2¹⁴."},
+
+{lv:3,bab:14,sub:"14.2.7 Direct-mapped Caches",
+ q:"Direct-mapped cache punya 64 line, tiap line 1 word (4 byte). Alamat 32 bit (byte address). Berapa bit TAG-nya?",
+ o:["24 bit","26 bit","30 bit","6 bit"],
+ h:"Alamat = tag | index | offset.",
+ s:["Offset byte dalam word 4 byte = log2(4) = 2 bit.","Index = log2(64 line) = 6 bit.","Tag = 32 − 6 − 2 = 24 bit."],
+ e:"Pembagian alamat 32 bit:\n[ tag 24 bit | index 6 bit | offset 2 bit ]\n• Offset: memilih byte di dalam word.\n• Index: memilih salah satu dari 64 line.\n• Tag: sisanya, disimpan di line untuk dicocokkan.",
+ w:"26 bit lupa mengurangi offset. 30 bit lupa mengurangi index. 6 bit itu index, bukan tag.",
+ t:"Tag = total − index − offset."},
+
+{lv:3,bab:14,sub:"14.2.6 Multi-level AMAT",
+ q:"L1: hit time 1 cycle, miss ratio 10%. L2: hit time 10 cycle, miss ratio 20%. Main memory: 100 cycle. Berapa AMAT keseluruhan?",
+ o:["4 cycle","3 cycle","11 cycle","2,2 cycle"],
+ h:"Miss penalty L1 = AMAT dari L2. Hitung dari bawah.",
+ s:["Hitung AMAT L2 dulu: 10 + 0,2 × 100 = 10 + 20 = 30 cycle.","Miss penalty L1 = AMAT L2 = 30 cycle.","AMAT = 1 + 0,1 × 30 = 1 + 3 = 4 cycle."],
+ e:"Untuk cache bertingkat, rumus AMAT dipakai secara rekursif. Miss di L1 diteruskan ke L2, jadi biaya miss L1 adalah rata-rata waktu akses L2 (bukan hanya hit time L2).\n\nAMAT_L2 = 10 + 0,2 × 100 = 30\nAMAT = 1 + 0,1 × 30 = 4 cycle.",
+ w:"2,2 cycle memakai hit time L2 saja sebagai penalti. 11 cycle menjumlah hit time L1 dan L2. 3 cycle hanya menghitung 0,1 × 30.",
+ t:"Hitung dari level paling bawah ke atas."},
+
+{lv:3,bab:14,sub:"14.2.11 Worked Examples",
+ q:"Cek cache butuh 1 cycle. Saat miss, refill butuh tambahan 8 cycle (total miss = 9 cycle). Berapa hit ratio minimum agar AMAT = 1,1 cycle?",
+ o:["98,75%","90%","99,9%","88,9%"],
+ h:"Misalkan hit ratio = a, lalu susun persamaan AMAT = 1,1.",
+ s:["Misalkan hit ratio = a, miss ratio = 1 − a.","AMAT = 1 + (1 − a) × 8 = 1,1.","(1 − a) × 8 = 0,1 → 1 − a = 0,0125.","a = 0,9875 = 98,75%."],
+ e:"Cara lain: AMAT = 1·a + 9·(1 − a) = 9 − 8a = 1,1 → a = 7,9 / 8 = 0,9875.\n\nArtinya, agar rata-rata hanya 10% lebih lambat dari hit, miss hanya boleh terjadi 1,25% dari seluruh akses.",
+ w:"90% menghasilkan AMAT 1,8. 99,9% terlalu ketat (AMAT ≈ 1,008). 88,9% = 8/9, salah susun persamaan.",
+ t:"Pindahkan semua ke satu ruas, selesaikan untuk a."},
+
+{lv:3,bab:15,sub:"15.2.1 Pipelining",
+ q:"Delay tiap stage: IF 3 ns, RF 2 ns, ALU 3 ns, MEM 4 ns, WB 1 ns. Abaikan overhead register. Berapa kali throughput pipeline 5-stage dibanding Beta single-cycle?",
+ o:["3,25×","5×","13×","2,6×"],
+ h:"Single-cycle: t_CLK = jumlah semua stage. Pipeline: t_CLK = stage terlambat.",
+ s:["Single-cycle: t_CLK = 3 + 2 + 3 + 4 + 1 = 13 ns.","Pipeline: t_CLK = stage terlambat = MEM = 4 ns.","Keduanya ideal 1 instruksi per cycle → speedup = 13 / 4 = 3,25×."],
+ e:"Speedup tidak mencapai 5× karena stage tidak seimbang. MEM (4 ns) memaksa semua stage memakai clock 4 ns, sehingga stage lain (mis. WB 1 ns) banyak menganggur.\n\nCatatan: latency satu instruksi di pipeline = 5 × 4 = 20 ns, lebih lama dari 13 ns. Yang naik adalah throughput.",
+ w:"5× hanya jika semua stage sama rata. 13× membagi dengan WB. 2,6× membagi 13 dengan 5 stage.",
+ t:"Speedup pipeline = t_CLK lama ÷ t_CLK baru."},
+
+{lv:3,bab:15,sub:"15.2.3 Data Hazards",
+ q:"Pada Beta 5-stage TANPA bypass: ADDC(R1, 1, R2) langsung diikuti SUBC(R2, 3, R3). Berapa bubble (NOP) yang harus disisipkan?",
+ o:["3 bubble","1 bubble","2 bubble","0 bubble"],
+ h:"ADDC menulis R2 di akhir cycle 5. SUBC ingin membaca R2 di RF.",
+ s:["Cycle 1: ADDC di IF. Cycle 2: ADDC di RF, SUBC di IF.","ADDC menulis R2 di akhir cycle 5 (stage WB).","SUBC baru boleh membaca R2 di RF pada cycle 6.","SUBC seharusnya di RF cycle 3, jadi tertahan di cycle 3, 4, 5 → 3 bubble."],
+ e:"Tanpa bypass, satu-satunya cara adalah stall sampai nilai baru ditulis ke register file. ADDC selesai WB di akhir cycle 5, sehingga SUBC baru bisa membaca R2 dengan benar di cycle 6.\n\nTabel stage ALU: cycle 3 ADDC, cycle 4–6 NOP, cycle 7 SUBC.\n\nDengan full bypass, hazard ini hilang total (0 bubble) karena hasil ADDC bisa diambil dari stage ALU.",
+ w:"1 atau 2 bubble belum cukup tanpa bypass. 0 bubble hanya jika ada bypass.",
+ t:"Tanpa bypass: jarak 1 instruksi = 3 bubble. Load-to-use dengan bypass = 2 bubble."},
+
+{lv:3,bab:14,sub:"14.2.7 Direct-mapped Caches",
+ q:"Direct-mapped cache 64 line × 1 word (offset [1:0], index [7:2], tag [31:8]). Alamat 0x400C dipetakan ke line berapa dan tag-nya berapa?",
+ o:["Line 3, tag 0x40","Line 12, tag 0x40","Line 3, tag 0x100","Line 0, tag 0x400C"],
+ h:"Tulis 0x400C dalam biner, lalu potong sesuai posisi bit.",
+ s:["0x400C = 0100 0000 0000 1100 (biner).","Offset = bit [1:0] = 00.","Index = bit [7:2] = 000011 = 3.","Tag = bit [31:8] = 0x40."],
+ e:"Trik cepat: tag = alamat ÷ 256 (geser 8 bit) = 0x40. Index = (alamat ÷ 4) mod 64 = 0x1003 mod 64 = 3.\n\nJika line 3 menyimpan tag 0x40 dan valid = 1 → hit. Contoh di slide: alamat 0x4008 → index 2, tapi line 2 bertag 0x58 → miss.",
+ w:"Line 12 lupa membuang 2 bit offset (0xC = 12). Tag 0x100 salah menggeser 6 bit. Pilihan terakhir tidak membagi alamat sama sekali.",
+ t:"Alamat = tag ‖ index ‖ offset. Selalu pecah dalam biner."},
+
+{lv:3,bab:16,sub:"16.2.2 Address Translation",
+ q:"VA 12 bit (offset 8 bit, VPN 4 bit), PA 11 bit. Entri page map untuk VPN 2 berisi R = 1 dan PPN = 4. Instruksi LD mengakses VA 0x2C8. Berapa physical address-nya?",
+ o:["0x4C8","0x2C8","0x24C8","0x0C8"],
+ h:"Offset tidak berubah. Ganti VPN dengan PPN.",
+ s:["Offset 8 bit = 2 digit hex terakhir → offset = 0xC8.","VPN = digit sisanya = 0x2.","Entri VPN 2: R = 1 (resident), PPN = 4.","PA = PPN ‖ offset = 0x4 ‖ 0xC8 = 0x4C8."],
+ e:"Translasi alamat selalu: PA = PPN ‖ offset.\n\nKarena offset 8 bit tepat 2 digit hex, cukup ganti digit depan: 0x2C8 → 0x4C8. R = 1 berarti halaman ada di DRAM, jadi tidak ada page fault.",
+ w:"0x2C8 tidak menerjemahkan apa pun. 0x24C8 menggabungkan VPN dan PPN. 0x0C8 lupa memasang PPN.",
+ t:"Offset tetap, VPN diganti PPN."},
+
+{lv:3,bab:16,sub:"16.2.4 Page Map Arithmetic",
+ q:"VA 32 bit, PA 30 bit, page 4 KB. Setiap entri page map berisi PPN + bit R + bit D. Berapa ukuran total page map (flat, satu level)?",
+ o:["2²⁰ entri × 20 bit","2¹⁸ entri × 20 bit","2²⁰ entri × 18 bit","2¹² entri × 20 bit"],
+ h:"Jumlah entri = jumlah VIRTUAL page. Lebar entri = bit PPN + 2.",
+ s:["Offset p = log2(4096) = 12 bit.","VPN v = 32 − 12 = 20 bit → jumlah entri = 2²⁰ (satu per virtual page).","PPN m = 30 − 12 = 18 bit → lebar entri = 18 + 2 (R, D) = 20 bit.","Total = 2²⁰ × 20 bit ≈ 20 juta bit (≈ 2,5 MB)."],
+ e:"Page map punya satu entri untuk SETIAP virtual page, bukan physical page. Isinya PPN plus bit status.\n\nUkuran ini terlalu besar untuk SRAM khusus. Karena itu page map disimpan di main memory (ditunjuk page map pointer) dan dibantu TLB. Versi multi-level mengurangi ukurannya lagi.",
+ w:"2¹⁸ entri salah memakai jumlah physical page. 18 bit lupa bit R dan D. 2¹² adalah ukuran page, bukan jumlah entri.",
+ t:"#entri = 2^v (virtual). Lebar = m + 2."},
+
+{lv:3,bab:16,sub:"16.2.4 MMU dengan TLB",
+ q:"Page 1 KB (p = 10). VA 0x1080 mengalami TLB miss, dan page map menunjukkan VPN tersebut resident dengan PPN = 5. Berapa physical address-nya?",
+ o:["0x1480","0x5080","0x1580","0x0480"],
+ h:"p = 10 bukan kelipatan 4, jadi jangan potong per digit hex. Pakai biner.",
+ s:["0x1080 = 0001 0000 1000 0000 (biner).","Offset = 10 bit terbawah = 00 1000 0000 = 0x080.","VPN = sisa bit atas = 000100 = 4.","PA = PPN × 2¹⁰ + offset = 5 × 1024 + 0x80 = 0x1400 + 0x80 = 0x1480."],
+ e:"Jebakan soal ini: karena offset 10 bit, batas offset tidak jatuh di batas digit hex. Kalau langsung mengganti digit depan (0x1080 → 0x5080), hasilnya salah.\n\nPPN 5 digeser 10 bit = 5 × 0x400 = 0x1400. Ditambah offset 0x080 → 0x1480.\n\nSetelah ini, entri VPN 4 → PPN 5 juga dimasukkan ke TLB.",
+ w:"0x5080 memotong per digit hex (salah karena p = 10). 0x1580 dan 0x0480 salah menggeser PPN atau offset.",
+ t:"p bukan kelipatan 4? Selalu kerjakan dalam biner."},
+
+];
+const QUESTIONS = KEEP.map(i=>DEF_POOL[i]).concat(LV23);
+const GLOSS = DEF_POOL.filter(d=>d.g).map(d=>({term:d.g[0],def:d.g[1],bab:d.bab}));
+const LV = {1:{name:"Istilah & definisi",short:"Istilah",desc:"Kenali dulu istilah dan fungsi tiap komponen: register, cache, pipeline, MMU, interrupt, dan lainnya."},
+            2:{name:"Konsep & perbandingan",short:"Konsep",desc:"Pahami kenapa sesuatu dirancang begitu: trade-off, jenis miss, hazard, dan peran OS."},
+            3:{name:"Hitungan & analisis",short:"Hitungan",desc:"Latihan soal hitungan: AMAT, pembagian alamat, speedup pipeline, dan translasi alamat."}};
+const BAB = {14:"Cache & Memory Hierarchy",15:"Pipelining the Beta",16:"Virtual Memory",17:"Virtualizing the Processor"};
+const LETTERS = ["A","B","C","D"];
+
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-QUESTIONS.forEach((q,i)=>{const r=rng(i*7919+13);const idx=q.opts.map((_,k)=>k);for(let k=idx.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]];}q.order=idx;q.id=i;});
+QUESTIONS.forEach((q,i)=>{q.id=i;q.no=i+1;const r=rng(i*7919+3);const idx=[0,1,2,3];for(let k=3;k>0;k--){const j=Math.floor(r()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]];}q.order=idx;});
 
+const KEY="orkom-quiz-v2";
+const DEF={ans:{},mode:"belajar",view:"home",lv:0,cur:0,subset:null,hint:{},steps:{},t0:null,t1:null};
 let st=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ans)return s;}catch(e){}return{ans:{},mode:"belajar",bab:"all",cur:0,view:"q",subset:null};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ans)return Object.assign({},DEF,s);}catch(e){}return JSON.parse(JSON.stringify(DEF));}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 
 const $=s=>document.querySelector(s);
-function list(){let l=QUESTIONS;if(st.subset)l=l.filter(q=>st.subset.includes(q.id));if(st.bab!=="all")l=l.filter(q=>String(q.bab)===st.bab);return l;}
-function isOk(q){return st.ans[q.id]===q.a;}
-function answered(q){return st.ans[q.id]!==undefined;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>esc(s).replace(/\b(0x[0-9A-Fa-f]+)\b/g,'<code>$1</code>');
+function list(){let l=QUESTIONS;if(st.subset)l=l.filter(q=>st.subset.includes(q.id));if(st.lv)l=l.filter(q=>q.lv===st.lv);return l;}
+const answered=q=>st.ans[q.id]!==undefined;
+const isOk=q=>st.ans[q.id]===0;
 const reveal=()=>st.mode==="belajar"||st.view==="done";
-function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
-function fmt(s){return esc(s).replace(/\b(0x[0-9A-Fa-f]+)\b/g,'<code>$1</code>');}
 
-function renderSide(){
-  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===st.mode));
-  document.querySelectorAll("#babSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bab===st.bab));
-  const L=list(), ids=new Set(L.map(q=>q.id));
-  const g=$("#grid");g.innerHTML="";
-  QUESTIONS.forEach((q,i)=>{
-    const c=document.createElement("button");c.className="cell";c.textContent=i+1;
-    c.setAttribute("aria-label","Soal "+(i+1));
-    if(!ids.has(q.id))c.classList.add("dim");
-    if(answered(q)){c.classList.add(reveal()?(isOk(q)?"ok":"bad"):"ans");}
-    if(st.view==="q"&&L[st.cur]&&L[st.cur].id===q.id)c.classList.add("cur");
-    c.onclick=()=>{if(!ids.has(q.id)){st.bab="all";st.subset=null;}st.view="q";const nl=list();st.cur=nl.findIndex(x=>x.id===q.id);save();render();closeMenu();};
-    g.appendChild(c);
-  });
-  $("#legend").innerHTML=reveal()
-   ?'<span><i style="background:var(--ok-soft);border:1px solid #9fd3b8"></i>benar</span><span><i style="background:var(--bad-soft);border:1px solid #eeb1ab"></i>salah</span><span><i style="border:1px solid var(--line-2)"></i>belum</span>'
-   :'<span><i style="background:var(--accent-soft);border:1px solid #b9cbff"></i>sudah dijawab</span><span><i style="border:1px solid var(--line-2)"></i>belum</span>';
-  const a=L.filter(answered);
-  $("#sAns").textContent=a.length+"/"+L.length;
-  $("#sOk").textContent=reveal()?a.filter(isOk).length:"–";
-  $("#sBad").textContent=reveal()?a.filter(q=>!isOk(q)).length:"–";
-  $("#retryWrongBtn").disabled=!QUESTIONS.some(q=>answered(q)&&!isOk(q))||!reveal();
+/* ---------------- HOME ---------------- */
+function renderHome(){
+  const tot=QUESTIONS.length, ans=QUESTIONS.filter(answered).length, ok=QUESTIONS.filter(isOk).length;
+  const lvCard=l=>{const L=QUESTIONS.filter(q=>q.lv===l),a=L.filter(answered).length,first=L[0].no,last=L[L.length-1].no;
+    return `<div class="card lvl lv${l}"><span class="tag">Level ${l} · No. ${first}–${last}</span><h3>${LV[l].name}</h3><p>${LV[l].desc}</p>
+    <div class="bar"><i style="width:${a/L.length*100}%"></i></div><div class="meta"><span>${a} dari ${L.length} dijawab</span><span>${L.filter(isOk).length} benar</span></div>
+    <button class="btn sm" data-startlv="${l}">${a&&a<L.length?"Lanjutkan":"Mulai"} level ${l} →</button></div>`;};
+  const chap=b=>{const L=QUESTIONS.filter(q=>q.bab==b);return `<div class="card chap"><b>Bab ${b}</b><div>${BAB[b]}</div><small>${L.length} soal · ${GLOSS.filter(g=>g.bab==b).length} istilah</small></div>`;};
+  $("#app").innerHTML=`
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Organisasi Komputer · Persiapan Quiz</p>
+      <h1>Latihan 50 soal, bertahap dari istilah dasar sampai hitungan.</h1>
+      <p class="lead">Soal disusun dari materi Bab 14–17 (MIT 6.004). Mulai dari no. 1 untuk menguasai istilah, lalu naik ke konsep dan soal hitungan. Setiap soal punya petunjuk, pembahasan langkah demi langkah, dan tips mengingat.</p>
+      <div class="cta">
+        <button class="btn primary" id="startBtn">${ans?"Lanjutkan latihan":"Mulai dari no. 1"} →</button>
+        <button class="btn" id="glossBtn2">Buka kamus istilah</button>
+        ${ans?`<button class="btn ghost" id="resultBtn">Lihat hasil</button>`:""}
+      </div>
+    </div>
+    <div class="card overall">
+      <h3>Progres kamu</h3>
+      <div class="num">${ans}<small> / ${tot} soal</small></div>
+      <div class="bar" style="margin-top:10px"><i style="width:${ans/tot*100}%"></i></div>
+      <div class="kv"><span>Benar</span><b>${ok}</b></div>
+      <div class="kv"><span>Salah</span><b>${ans-ok}</b></div>
+      <div class="kv"><span>Mode</span><b>${st.mode==="belajar"?"Belajar (pembahasan langsung)":"Ujian (pembahasan di akhir)"}</b></div>
+    </div>
+  </section>
+  <div class="section-h"><h2>Pilih level</h2><span>Urutan dari mudah ke sulit</span></div>
+  <section class="levels">${[1,2,3].map(lvCard).join("")}</section>
+  <div class="section-h"><h2>Cakupan materi</h2><span>4 bab</span></div>
+  <section class="chapters">${[14,15,16,17].map(chap).join("")}</section>
+  <div class="card tips"><span><kbd>A</kbd>–<kbd>D</kbd> pilih jawaban</span><span><kbd>←</kbd> <kbd>→</kbd> pindah soal</span><span><kbd>H</kbd> petunjuk</span><span><kbd>Enter</kbd> soal berikutnya</span></div>`;
+  $("#startBtn").onclick=()=>{st.lv=0;st.subset=null;const f=QUESTIONS.findIndex(q=>!answered(q));st.cur=f<0?0:f;openQuiz();};
+  $("#glossBtn2").onclick=()=>go("gloss");
+  if($("#resultBtn"))$("#resultBtn").onclick=()=>{st.lv=0;st.subset=null;go("done");};
+  document.querySelectorAll("[data-startlv]").forEach(b=>b.onclick=()=>{st.lv=+b.dataset.startlv;st.subset=null;const L=list();const f=L.findIndex(q=>!answered(q));st.cur=f<0?0:f;openQuiz();});
 }
+function openQuiz(){if(st.mode==="ujian"&&!st.t0){st.t0=Date.now();st.t1=null;}go("quiz");}
 
-function renderQ(){
+/* ---------------- QUIZ ---------------- */
+function renderQuiz(){
   const L=list();
-  if(!L.length){$("#main").innerHTML='<p class="empty">Tidak ada soal di filter ini.</p>';return;}
-  if(st.cur>=L.length)st.cur=L.length-1; if(st.cur<0)st.cur=0;
+  if(!L.length){st.lv=0;st.subset=null;return renderQuiz();}
+  st.cur=Math.max(0,Math.min(L.length-1,st.cur));
   const q=L[st.cur], chosen=st.ans[q.id], done=chosen!==undefined, show=done&&reveal();
-  const pct=Math.round(L.filter(answered).length/L.length*100);
-  let h=`<div class="topbar"><div class="progress"><div style="width:${pct}%"></div></div><span class="count">Soal ${st.cur+1} dari ${L.length}</span></div>
-  <div class="meta"><span class="chip b">Bab ${q.bab}</span><span class="chip">${esc(q.sub)}</span><span style="margin-left:auto;color:var(--ink-3)">No. ${q.id+1}</span></div>
-  <h2 class="q">${fmt(q.q)}</h2><ul class="opts">`;
+  const pct=Math.round(L.filter(answered).length/L.length*100), last=st.cur===L.length-1;
+  let h=`<div class="quiz"><section><div class="card qcard lv${q.lv}">
+    <div class="qtop"><div class="qprog"><i style="width:${pct}%"></i></div><span class="qcount">${st.cur+1} / ${L.length}${st.lv?` · Level ${st.lv}`:""}${st.subset?" · ulangan":""}</span></div>
+    <div class="chips"><span class="chip lvc">Level ${q.lv} · ${LV[q.lv].short}</span><span class="chip">Bab ${q.bab}</span><span class="chip">${esc(q.sub)}</span></div>
+    <p class="qno">SOAL ${q.no}</p>
+    <h2 class="q">${fmt(q.q)}</h2>`;
+  if(!show){h+=`<div class="hintbox">${st.hint[q.id]?`<div class="hint"><b>Petunjuk:</b> ${fmt(q.h)}</div>`:`<button class="hint-btn" id="hintBtn">💡 Tampilkan petunjuk</button>`}</div>`;}
+  h+=`<ul class="opts">`;
   q.order.forEach((oi,pos)=>{
-    let cls="opt";
-    if(show){if(oi===q.a)cls+=" right";else if(oi===chosen)cls+=" wrong";}
+    let cls="opt",mk="";
+    if(show){if(oi===0){cls+=" right";mk="Jawaban benar";}else if(oi===chosen){cls+=" wrong";mk="Pilihanmu";}else cls+=" fade";}
     else if(done&&oi===chosen)cls+=" sel";
-    h+=`<li><button class="${cls}" data-oi="${oi}" ${show?"disabled":""}><span class="key">${LETTERS[pos]}</span><span class="t">${fmt(q.opts[oi])}</span></button></li>`;
+    h+=`<li><button class="${cls}" data-oi="${oi}" ${show?"disabled":""}><span class="key">${LETTERS[pos]}</span><span class="t">${fmt(q.o[oi])}</span>${mk?`<span class="mk">${mk}</span>`:""}</button></li>`;
   });
-  h+="</ul>";
-  if(show){
-    const ok=chosen===q.a, letter=LETTERS[q.order.indexOf(q.a)];
-    h+=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Benar.":"Belum tepat. Jawaban yang benar: "+letter+"."}</p>
-    <div class="explain"><h3>Pembahasan</h3><p>${fmt(q.exp)}</p></div>`;
-  }
-  const last=st.cur===L.length-1;
-  h+=`<div class="nav"><button class="btn" id="prev" ${st.cur===0?"disabled":""}>← Sebelumnya</button>
-  <span class="hint"><kbd>A</kbd>–<kbd>D</kbd> pilih · <kbd>←</kbd><kbd>→</kbd> pindah soal</span>
-  <button class="btn primary" id="next">${last?"Lihat hasil":"Berikutnya →"}</button></div>`;
-  $("#main").innerHTML=h;
+  h+=`</ul>`;
+  if(done&&!reveal()) h+=`<p class="verdict" style="background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)">Jawaban tersimpan. Pembahasan muncul setelah kamu menekan “Selesai & lihat hasil”. Kamu masih bisa mengganti jawaban.</p>`;
+  if(show) h+=explainHTML(q,chosen);
+  h+=`<div class="nav"><button class="btn" id="prev" ${st.cur===0?"disabled":""}>← Sebelumnya</button><span class="hintk"><kbd>A</kbd>–<kbd>D</kbd> pilih · <kbd>H</kbd> petunjuk · <kbd>←</kbd><kbd>→</kbd> pindah</span><button class="btn primary" id="next">${last?"Selesai & lihat hasil":"Berikutnya →"}</button></div>
+  </div></section>${sideHTML(L,q)}</div>
+  <div class="mbar"><button class="btn list" id="mList" aria-label="Daftar soal">☰ ${st.cur+1}/${L.length}</button><button class="btn" id="mPrev" ${st.cur===0?"disabled":""}>← Kembali</button><button class="btn primary" id="mNext">${last?"Selesai":"Lanjut →"}</button></div>`;
+  $("#app").innerHTML=h;
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.oi));
-  $("#prev").onclick=()=>go(-1);
-  $("#next").onclick=()=>last?finish():go(1);
+  if($("#hintBtn"))$("#hintBtn").onclick=showHint;
+  $("#prev").onclick=$("#mPrev").onclick=()=>move(-1);
+  $("#next").onclick=$("#mNext").onclick=()=>last?finish():move(1);
+  $("#mList").onclick=()=>sheet(true);
+  bindSide(L);
+  bindSteps(q);
+  tick();
 }
+function explainHTML(q,chosen){
+  const ok=chosen===0, letter=LETTERS[q.order.indexOf(0)];
+  let h=`<div class="verdict ${ok?"ok":"bad"}"><span class="ic">${ok?"✓":"✕"}</span><div>${ok?"Benar, mantap!":"Belum tepat. Jawaban yang benar: "+letter+"."}<small>${ok?"Baca pembahasan untuk memperkuat pemahaman.":"Tidak apa-apa, pelajari pembahasan di bawah."}</small></div></div>
+  <div class="exp"><div class="exp-h"><b>Pembahasan</b><span class="chip">Soal ${q.no}</span></div><div class="exp-b">
+  <div class="blk answer"><h4><span class="dot" style="background:var(--ok)"></span>Jawaban: ${letter}</h4><p>${fmt(q.o[0])}</p></div>`;
+  if(q.g) h+=`<div class="blk"><h4><span class="dot" style="background:var(--l1)"></span>Istilah kunci</h4><div class="term"><b>${esc(q.g[0])}</b><span>${fmt(q.g[1])}</span></div></div>`;
+  if(q.s){const n=Math.min(st.steps[q.id]||1,q.s.length);
+    h+=`<div class="blk"><h4><span class="dot" style="background:var(--l3)"></span>Langkah pengerjaan</h4><ol class="steps" id="steps">${q.s.slice(0,n).map(x=>`<li><span>${fmt(x)}</span></li>`).join("")}</ol>
+    ${n<q.s.length?`<div class="steps-ctl"><button class="btn sm" id="stepNext">Langkah berikutnya (${n}/${q.s.length})</button><button class="btn sm ghost" id="stepAll">Tampilkan semua</button></div>`:""}</div>`;}
+  h+=`<div class="blk"><h4><span class="dot"></span>Penjelasan</h4><p>${fmt(q.e)}</p></div>`;
+  if(q.w) h+=`<div class="blk wrongs"><h4><span class="dot" style="background:var(--bad)"></span>Kenapa pilihan lain salah</h4><p>${fmt(q.w)}</p></div>`;
+  if(q.t) h+=`<div class="blk tip"><h4>★ Cara mengingat</h4><p>${fmt(q.t)}</p></div>`;
+  return h+`</div></div>`;
+}
+function bindSteps(q){
+  const n=$("#stepNext"),a=$("#stepAll");
+  if(n)n.onclick=()=>{st.steps[q.id]=(st.steps[q.id]||1)+1;save();keepScroll(renderQuiz);};
+  if(a)a.onclick=()=>{st.steps[q.id]=q.s.length;save();keepScroll(renderQuiz);};
+}
+function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y);}
+function sideHTML(L,q){
+  const ids=new Set(L.map(x=>x.id)), a=L.filter(answered);
+  const okN=reveal()?a.filter(isOk).length:"–", badN=reveal()?a.length-a.filter(isOk).length:"–";
+  let g="";
+  [1,2,3].forEach(l=>{
+    const Q=QUESTIONS.filter(x=>x.lv===l);
+    g+=`<div class="glabel lv${l}">Level ${l} · ${LV[l].short}</div><div class="grid">`;
+    Q.forEach(x=>{let c="cell";if(x.id===q.id)c+=" cur";if(answered(x)){c+=reveal()?(isOk(x)?" ok":" bad"):" ans";}
+      g+=`<button class="${c}" data-jump="${x.id}" ${ids.has(x.id)?"":'style="opacity:.3"'} aria-label="Soal ${x.no}">${x.no}</button>`;});
+    g+=`</div>`;
+  });
+  return `<aside class="card side" id="side">
+    ${st.mode==="ujian"?`<div class="timer">⏱ Waktu: <b id="timer">00:00</b></div>`:""}
+    <h3>Ringkasan</h3>
+    <div class="stats"><div class="stat"><b>${a.length}</b><span>dijawab</span></div><div class="stat ok"><b>${okN}</b><span>benar</span></div><div class="stat bad"><b>${badN}</b><span>salah</span></div></div>
+    <h3>Daftar soal</h3>${g}
+    <div class="legend">${reveal()?`<span><i style="background:var(--ok-soft);border-color:var(--ok-line)"></i>Benar</span><span><i style="background:var(--bad-soft);border-color:var(--bad-line)"></i>Salah</span>`:`<span><i style="background:var(--brand-soft)"></i>Dijawab</span>`}<span><i></i>Belum</span></div>
+    <div class="side-actions">
+      <button class="btn primary" id="finishBtn">Selesai & lihat hasil</button>
+      ${st.lv||st.subset?`<button class="btn" id="allBtn">Tampilkan semua 50 soal</button>`:""}
+      <button class="btn ghost" id="resetBtn">Reset semua jawaban</button>
+    </div></aside>`;
+}
+function bindSide(){
+  document.querySelectorAll("[data-jump]").forEach(c=>c.onclick=()=>{const id=+c.dataset.jump;let L=list();if(!L.some(x=>x.id===id)){st.lv=0;st.subset=null;L=list();}st.cur=L.findIndex(x=>x.id===id);sheet(false);save();render();window.scrollTo({top:0});});
+  $("#finishBtn").onclick=finish;
+  if($("#allBtn"))$("#allBtn").onclick=()=>{const id=list()[st.cur].id;st.lv=0;st.subset=null;st.cur=id;sheet(false);save();render();};
+  $("#resetBtn").onclick=reset;
+}
+function sheet(open){const s=$("#side");if(!s)return;s.classList.toggle("open",open);$("#sheetBg").classList.toggle("open",open);}
+$("#sheetBg").onclick=()=>sheet(false);
+function showHint(){const q=list()[st.cur];st.hint[q.id]=1;save();keepScroll(renderQuiz);}
 function choose(oi){
-  const q=list()[st.cur]; if(!q)return;
-  if(st.ans[q.id]!==undefined&&reveal())return;
-  st.ans[q.id]=oi; save(); render();
+  const q=list()[st.cur];if(!q)return;
+  if(answered(q)&&reveal())return;
+  st.ans[q.id]=oi;save();keepScroll(renderQuiz);
+  if(reveal()){const v=document.querySelector(".verdict");if(v)v.scrollIntoView({behavior:"smooth",block:"nearest"});}
 }
-function go(d){const L=list();st.cur=Math.max(0,Math.min(L.length-1,st.cur+d));save();render();window.scrollTo({top:0});}
-function finish(){st.view="done";save();render();window.scrollTo({top:0});closeMenu();}
+function move(d){const L=list();st.cur=Math.max(0,Math.min(L.length-1,st.cur+d));save();render();window.scrollTo({top:0});}
+function finish(){if(st.mode==="ujian"&&st.t0&&!st.t1)st.t1=Date.now();sheet(false);go("done");}
+function reset(){if(!confirmReset())return;st.ans={};st.hint={};st.steps={};st.subset=null;st.lv=0;st.cur=0;st.t0=null;st.t1=null;go("home");}
+let armed=0;function confirmReset(){const b=$("#resetBtn");if(armed&&Date.now()-armed<3000){armed=0;return true;}armed=Date.now();if(b){b.textContent="Tekan sekali lagi untuk reset";b.style.color="var(--bad)";}return false;}
+let timerInt=null;
+function tick(){clearInterval(timerInt);const el=$("#timer");if(!el||!st.t0)return;const f=()=>{const s=Math.floor(((st.t1||Date.now())-st.t0)/1000);el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};f();if(!st.t1)timerInt=setInterval(f,1000);}
 
+/* ---------------- RESULTS ---------------- */
 function renderDone(){
-  const L=list(), ok=L.filter(isOk).length, ansd=L.filter(answered).length;
-  const pct=L.length?Math.round(ok/L.length*100):0;
-  const msg=pct>=80?"Siap tempur. Tinggal ulangi bagian yang masih salah.":pct>=60?"Sudah lumayan. Fokuskan ke bab dengan skor terendah.":"Masih perlu latihan. Baca pembahasan soal yang salah di bawah, lalu coba lagi.";
-  let h=`<div class="topbar"><div class="progress"><div style="width:100%"></div></div><span class="count">Hasil</span></div>
-  <div class="result-head"><span class="big">${ok}</span><span class="of">dari ${L.length} benar · ${pct}%</span></div>
-  <p style="color:var(--ink-2);margin:6px 0 0">${msg}${ansd<L.length?" ("+(L.length-ansd)+" soal belum dijawab.)":""}</p><div class="bars">`;
-  [14,15,16,17].forEach(b=>{
-    const B=L.filter(q=>q.bab===b); if(!B.length)return;
-    const k=B.filter(isOk).length;
-    const name={14:"Bab 14 · Cache",15:"Bab 15 · Pipeline",16:"Bab 16 · Virtual Memory",17:"Bab 17 · OS"}[b];
-    h+=`<div class="bar-row"><span>${name}</span><div class="bar"><div style="width:${k/B.length*100}%"></div></div><span class="n">${k}/${B.length}</span></div>`;
-  });
-  h+=`</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px">
-  <button class="btn primary" id="rw">Ulangi soal yang salah</button><button class="btn" id="back">Kembali ke soal</button></div>
-  <p class="label">Pembahasan soal yang salah / belum dijawab</p>`;
-  const wrong=L.filter(q=>!isOk(q));
-  if(!wrong.length)h+='<p class="empty">Semua benar. Mantap.</p>';
-  wrong.forEach(q=>{
-    const c=st.ans[q.id];
-    h+=`<div class="review"><div class="meta"><span class="chip b">Bab ${q.bab}</span><span class="chip">${esc(q.sub)}</span><span style="margin-left:auto;color:var(--ink-3)">No. ${q.id+1}</span></div>
-    <p class="rq">${fmt(q.q)}</p>
-    <p class="ra">Jawabanmu: <b>${c===undefined?"(kosong)":fmt(q.opts[c])}</b></p>
-    <p class="ra">Jawaban benar: <b style="color:var(--ok)">${fmt(q.opts[q.a])}</b></p>
-    <div class="explain" style="margin-top:10px"><p>${fmt(q.exp)}</p></div></div>`;
-  });
-  $("#main").innerHTML=h;
-  $("#rw").disabled=!wrong.length;
-  $("#rw").onclick=retryWrong;
-  $("#back").onclick=()=>{st.view="q";save();render();};
+  clearInterval(timerInt);
+  const L=list(), ok=L.filter(isOk).length, ans=L.filter(answered).length, pct=L.length?Math.round(ok/L.length*100):0;
+  const msg=pct>=80?["Siap untuk quiz!","Pertahankan. Ulangi soal yang masih salah supaya makin mantap."]:pct>=60?["Sudah lumayan.","Fokus ke level atau bab dengan skor terendah di bawah."]:["Masih perlu latihan.","Mulai lagi dari Level 1 dan baca kamus istilah, lalu ulangi soal yang salah."];
+  const C=2*Math.PI*78, col=pct>=80?"var(--ok)":pct>=60?"var(--l2)":"var(--bad)";
+  const row=(label,Q,cls)=>{const k=Q.filter(isOk).length;return `<div class="brow ${cls||""}"><span>${label}</span><div class="bar"><i style="width:${Q.length?k/Q.length*100:0}%;${cls?"background:var(--c)":""}"></i></div><b>${k}/${Q.length}</b></div>`;};
+  const time=st.t0&&st.t1?Math.round((st.t1-st.t0)/60000):null;
+  let h=`<div class="card res-top">
+    <div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="78" fill="none" stroke="var(--surface-2)" stroke-width="14"/><circle cx="90" cy="90" r="78" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .8s"/></svg><div class="v"><div><b>${pct}</b><span>skor dari 100</span></div></div></div>
+    <div><p class="eyebrow">Hasil latihan</p><h2>${msg[0]}</h2><p>${msg[1]}<br>Benar <b>${ok}</b> dari <b>${L.length}</b> soal · ${ans} dijawab${time!==null?` · waktu ${time} menit`:""}.</p>
+    <div class="cta"><button class="btn primary" id="retry" ${ok===QUESTIONS.length?"disabled":""}>Ulangi soal yang salah</button><button class="btn" id="again">Mulai ulang dari awal</button><button class="btn ghost" id="home2">Beranda</button></div></div></div>
+  <div class="breaks">
+    <div class="card break"><h3 style="margin:0;font-size:15px">Per level</h3>${[1,2,3].map(l=>row("Level "+l+" · "+LV[l].short,L.filter(q=>q.lv===l),"lv"+l)).join("")}</div>
+    <div class="card break"><h3 style="margin:0;font-size:15px">Per bab</h3>${[14,15,16,17].map(b=>row("Bab "+b,L.filter(q=>q.bab===b))).join("")}</div>
+  </div>
+  <div class="section-h"><h2>Tinjau jawaban</h2><span>Klik untuk membuka pembahasan</span></div>
+  <div class="card review">${L.map(q=>{const c=st.ans[q.id],o=c===0;return `<div class="rv"><span class="n ${o?"ok":""}">${q.no}</span><div><div class="q">${fmt(q.q)}</div><div class="a">${c===undefined?"Tidak dijawab · ":o?"":`Jawabanmu: <s>${fmt(q.o[c])}</s><br>`}Benar: <em>${fmt(q.o[0])}</em></div></div><button class="btn sm go" data-open="${q.id}">Pembahasan</button></div>`;}).join("")}</div>`;
+  $("#app").innerHTML=h;
+  $("#retry").onclick=()=>{const w=QUESTIONS.filter(q=>!isOk(q)).map(q=>q.id);if(!w.length)return;w.forEach(id=>delete st.ans[id]);st.subset=w;st.lv=0;st.cur=0;if(st.mode==="ujian"){st.t0=Date.now();st.t1=null;}go("quiz");};
+  $("#again").onclick=()=>{st.ans={};st.hint={};st.steps={};st.subset=null;st.lv=0;st.cur=0;st.t0=st.mode==="ujian"?Date.now():null;st.t1=null;go("quiz");};
+  $("#home2").onclick=()=>go("home");
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const id=+b.dataset.open;st.lv=0;st.subset=null;st.cur=id;if(st.mode==="ujian"){st.mode="belajar";}go("quiz");});
+  document.querySelectorAll(".rv").forEach(r=>r.onclick=e=>{if(e.target.closest("button"))return;r.querySelector("[data-open]").click();});
 }
-function retryWrong(){
-  const w=QUESTIONS.filter(q=>!isOk(q)).map(q=>q.id); if(!w.length)return;
-  w.forEach(id=>delete st.ans[id]); st.subset=w; st.bab="all"; st.cur=0; st.view="q"; save(); render(); closeMenu();
-}
-function render(){renderSide(); st.view==="done"?renderDone():renderQ();}
 
-document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;if(st.view==="done"&&st.mode==="ujian")st.view="q";save();render();});
-document.querySelectorAll("#babSeg button").forEach(b=>b.onclick=()=>{st.bab=b.dataset.bab;st.subset=null;st.cur=0;st.view="q";save();render();closeMenu();});
-$("#finishBtn").onclick=finish;
-$("#retryWrongBtn").onclick=retryWrong;
-$("#resetBtn").onclick=()=>{st.ans={};st.subset=null;st.cur=0;st.view="q";save();render();};
-function closeMenu(){$("#side").classList.add("collapsed");$("#menuBtn").setAttribute("aria-expanded","false");}
-$("#menuBtn").onclick=()=>{const s=$("#side");s.classList.toggle("collapsed");$("#menuBtn").setAttribute("aria-expanded",!s.classList.contains("collapsed"));};
+/* ---------------- GLOSSARY ---------------- */
+let gq="",gb=0;
+function renderGloss(){
+  $("#app").innerHTML=`<div class="section-h" style="margin-bottom:6px"><h2 style="font-size:24px">Kamus istilah</h2><span>${GLOSS.length} istilah dari Bab 14–17</span></div>
+  <p style="color:var(--ink-2);margin:0 0 18px">Baca ini sebelum mengerjakan Level 1. Semua istilah yang sering keluar di quiz, dijelaskan singkat dalam Bahasa Indonesia.</p>
+  <div class="gl-head"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Cari istilah</span><input id="gq" placeholder="Cari istilah, mis. TLB, dirty, interrupt…" value="${esc(gq)}"></label>
+  <div class="tabs" id="gbab">${[0,14,15,16,17].map(b=>`<button data-b="${b}" aria-pressed="${gb===b}">${b?"Bab "+b:"Semua"}</button>`).join("")}</div></div>
+  <div class="gl-list" id="gl"></div>`;
+  const draw=()=>{const s=gq.toLowerCase();const R=GLOSS.filter(g=>(!gb||g.bab===gb)&&(g.term+" "+g.def).toLowerCase().includes(s));
+    $("#gl").innerHTML=R.length?R.map(g=>`<div class="card gl"><div class="row"><b>${esc(g.term)}</b><span class="chip">Bab ${g.bab}</span></div><p>${fmt(g.def)}</p></div>`).join(""):`<p class="empty">Tidak ada istilah yang cocok.</p>`;};
+  draw();
+  $("#gq").oninput=e=>{gq=e.target.value;draw();};
+  document.querySelectorAll("#gbab button").forEach(b=>b.onclick=()=>{gb=+b.dataset.b;document.querySelectorAll("#gbab button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
+}
+
+/* ---------------- ROUTER ---------------- */
+function go(v){st.view=v;save();render();window.scrollTo({top:0});}
+function render(){
+  $("#sheetBg").classList.remove("open");
+  document.querySelectorAll(".tabs[role=group] button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===st.mode));
+  ({home:renderHome,quiz:renderQuiz,done:renderDone,gloss:renderGloss}[st.view]||renderHome)();
+}
+document.querySelectorAll(".tabs[role=group] button").forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.mode)return;st.mode=b.dataset.mode;if(st.mode==="ujian"){st.t0=st.view==="quiz"?Date.now():null;st.t1=null;}save();render();});
+$("#homeBtn").onclick=()=>go("home");
+$("#glossBtn").onclick=()=>go(st.view==="gloss"?"home":"gloss");
 document.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(st.view!=="q")return;
-  const k=e.key.toUpperCase(); const L=list(); const q=L[st.cur]; if(!q)return;
-  const p=LETTERS.indexOf(k)>=0?LETTERS.indexOf(k):("1234".indexOf(e.key));
-  if(p>=0&&p<q.order.length){choose(q.order[p]);e.preventDefault();}
-  else if(e.key==="ArrowRight"||e.key==="Enter"){st.cur===L.length-1?finish():go(1);e.preventDefault();}
-  else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}
+  if(st.view!=="quiz"||e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;
+  const L=list(),q=L[st.cur];if(!q)return;const k=e.key.toUpperCase();
+  let p=LETTERS.indexOf(k);if(p<0)p="1234".indexOf(e.key);
+  if(p>=0){choose(q.order[p]);return;}
+  if(k==="H"&&!answered(q)){showHint();return;}
+  if(e.key==="ArrowRight"||(e.key==="Enter"&&answered(q))){st.cur===L.length-1?finish():move(1);}
+  else if(e.key==="ArrowLeft")move(-1);
+  else if(e.key==="Escape")sheet(false);
 });
 render();
-})();
 </script>
 </body>
 </html>
